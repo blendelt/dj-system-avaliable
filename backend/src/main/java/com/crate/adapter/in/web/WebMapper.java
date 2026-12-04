@@ -1,0 +1,83 @@
+package com.crate.adapter.in.web;
+
+import com.crate.adapter.in.web.dto.BriefRequest;
+import com.crate.adapter.in.web.dto.CrateDto;
+import com.crate.adapter.in.web.dto.FlowDto;
+import com.crate.adapter.in.web.dto.ProgressDto;
+import com.crate.adapter.in.web.dto.TrackDto;
+import com.crate.application.progress.ProgressEvent;
+import com.crate.domain.model.BpmRange;
+import com.crate.domain.model.Brief;
+import com.crate.domain.model.CamelotKey;
+import com.crate.domain.model.Crate;
+import com.crate.domain.model.Energy;
+import com.crate.domain.model.EnergyCurve;
+import com.crate.domain.model.FlowReport;
+import com.crate.domain.model.Track;
+import java.net.URI;
+import java.time.Duration;
+import java.util.Locale;
+
+/** Converte entre o contrato HTTP e o domínio. Nenhuma regra de negócio aqui. */
+final class WebMapper {
+
+    Brief toBrief(BriefRequest r) {
+        return new Brief(r.mood(), r.genres(), r.referenceArtists(), r.referenceTracks(),
+                Duration.ofMinutes(r.durationMinutes()), new BpmRange(r.bpmMin(), r.bpmMax()),
+                r.discovery(), new EnergyCurve(r.curve()));
+    }
+
+    Track toTrack(TrackDto d) {
+        return Track.builder(d.artist(), d.title())
+                .label(d.label())
+                .releaseYear(d.releaseYear())
+                .bpm(d.bpm())
+                .key(CamelotKey.parse(d.key()).orElse(null))
+                .energy(d.energy() == null ? null : Energy.clamped(d.energy()))
+                .rationale(d.rationale())
+                .transitionTip(d.transitionTip())
+                .source(toUri(d.source()))
+                .verified(d.verified())
+                .build();
+    }
+
+    TrackDto toDto(Track t) {
+        return new TrackDto(t.artist(), t.title(), t.label().orElse(null), t.releaseYear().orElse(null),
+                t.bpm().orElse(null), t.key().map(CamelotKey::notation).orElse(null),
+                t.energy().map(Energy::value).orElse(null), t.rationale().orElse(null),
+                t.transitionTip().orElse(null), t.source().map(URI::toString).orElse(null), t.verified());
+    }
+
+    CrateDto toDto(Crate c) {
+        return new CrateDto(c.title(), c.summary(), c.tracks().stream().map(this::toDto).toList(), toDto(c.flow()));
+    }
+
+    FlowDto toDto(FlowReport f) {
+        var transitions = f.transitions().stream().map(t -> new FlowDto.TransitionDto(t.fromPosition(),
+                t.toPosition(), t.harmonicCost(), t.bpmCost(), t.energyCost(),
+                t.quality().name().toLowerCase(Locale.ROOT))).toList();
+        return new FlowDto(f.available(), f.score(), transitions);
+    }
+
+    ProgressDto toDto(ProgressEvent event) {
+        return switch (event) {
+            case ProgressEvent.Searching s -> new ProgressDto("searching", s.query(), null, null);
+            case ProgressEvent.ReadingPage p -> new ProgressDto("reading", null, p.host(), null);
+            case ProgressEvent.ResultsFound r -> new ProgressDto("results", null, null, r.count());
+            case ProgressEvent.Filtering f -> new ProgressDto("filtering", null, null, null);
+            case ProgressEvent.Composing c -> new ProgressDto("composing", null, null, null);
+            case ProgressEvent.Sequencing s -> new ProgressDto("sequencing", null, null, null);
+        };
+    }
+
+    private static URI toUri(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return URI.create(raw);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+}

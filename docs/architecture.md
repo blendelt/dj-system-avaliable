@@ -1,0 +1,101 @@
+# Arquitetura do Crate
+
+## Visão geral
+
+São três serviços, cada um com uma responsabilidade:
+
+- **frontend** (React + TypeScript): só apresenta. Não tem regra de negócio além de desenhar a curva.
+- **backend** (Java, Spring Boot): dono das regras. Decide quantas faixas cabem no set, qual energia cada slot pede, como pedir as faixas ao Claude e como validar o que volta.
+- **sequencer** (Python): um algoritmo isolado, sem estado, que ordena faixas e dá a nota de fluidez. Pode ser trocado, escalado ou reescrito sem tocar no resto.
+
+```mermaid
+sequenceDiagram
+  participant UI as Frontend
+  participant API as Backend (Java)
+  participant C as Claude (web search)
+  participant S as Sequencer (Python)
+  UI->>API: POST /api/crates (briefing)
+  API->>API: SlotPlanner divide o set em slots com energia-alvo
+  API->>C: prompt + ferramentas web_search / web_fetch (streaming)
+  C-->>API: buscas e páginas lidas (eventos)
+  API-->>UI: SSE "progress" (Buscou "...", Abriu beatport.com)
+  C-->>API: JSON com as faixas
+  API->>S: POST /v1/sequence (energia, BPM, tom + alvos)
+  S-->>API: ordem + nota de fluidez
+  API-->>UI: SSE "done" (crate)
+```
+
+## Backend: arquitetura hexagonal (portas e adaptadores)
+
+```
+com.crate
+├── domain/                 regras puras, Java sem framework
+│   ├── model/              Brief, Track, CamelotKey, EnergyCurve, BpmRange, Slot, Crate, FlowReport…
+│   ├── service/            SlotPlanner
+│   └── exception/          DomainException, InvalidBriefException, InvalidTrackException
+├── application/            casos de uso, sem framework
+│   ├── port/in/            GenerateCrateUseCase, ReplaceTrackUseCase, ScoreSetUseCase
+│   ├── port/out/           TrackDiscoveryPort, SetSequencerPort (+ exceções da porta)
+│   ├── service/            implementações dos casos de uso
+│   └── progress/           ProgressEvent (sealed) + ProgressListener
+├── adapter/
+│   ├── in/web/             REST + SSE, DTOs, mapeamento HTTP ↔ domínio
+│   ├── out/claude/         SDK da Anthropic: prompts, streaming, parser
+│   └── out/sequencer/      cliente HTTP do motor Python
+└── config/                 único lugar que monta as peças (Spring @Configuration)
+```
+
+A dependência sempre aponta **para dentro**: `adapter → application → domain`. O domínio não sabe que existe Spring, HTTP, Claude ou Python.
+
+### Regras garantidas por teste (ArchUnit)
+
+`HexagonalArchitectureTest` quebra o build se:
+
+1. o domínio importar aplicação, adaptadores, Spring, Jackson ou o SDK da Anthropic;
+2. a aplicação importar adaptadores ou frameworks;
+3. um adaptador depender de outro (ex.: o web chamando o Claude direto);
+4. alguma classe fora de `adapter.out.claude`/`config` usar o SDK da Anthropic.
+
+Ou seja: a arquitetura não depende de disciplina, ela é verificada a cada `mvn test`.
+
+### Decisões
+
+| Decisão | Por quê |
+|---|---|
+| Portas de saída para descoberta e ordenação | O núcleo pede "faixas" e "uma ordem"; quem atende pode ser o Claude, outro modelo, um banco próprio ou um mock nos testes. |
+| `Track` com builder e `Optional` nos metadados | Lojas nem sempre publicam BPM/tom; o tipo deixa isso explícito em vez de espalhar `null`. Uma faixa só é `verified` se tiver fonte https. |
+| `FlowReport.unavailable()` (objeto nulo) | Se o motor Python cair, o crate continua saindo; a interface só esconde a nota. |
+| `ProgressEvent` como `sealed interface` | O compilador obriga o mapeamento para o frontend a tratar todo tipo de evento novo (`switch` exaustivo em `WebMapper`). |
+| Erros do SDK traduzidos em `DiscoveryFailedException.Reason` | Nenhum detalhe do provedor vaza para fora do adaptador; o frontend recebe um código estável e uma mensagem em português. |
+| SSE em vez de WebSocket | O fluxo é de mão única (servidor → navegador) e passa por proxies HTTP comuns. |
+| Threads virtuais (Java 21) para as pesquisas | Cada pesquisa passa minutos esperando a rede; thread virtual custa quase nada parada. |
+| Parser tolerante | Um campo ruim vira "ausente" em vez de derrubar o crate inteiro; JSON é extraído mesmo com texto em volta. |
+
+## Motor de set (Python)
+
+```
+crate_sequencer/
+├── camelot.py     notação Camelot e distância na roda
+├── costs.py       custos normalizados (0–1): harmônico, BPM, energia × alvo
+├── optimizer.py   CostModel (matrizes pré-calculadas) + SetOptimizer
+├── scoring.py     nota de fluidez e qualidade de cada transição
+├── model.py       tipos do domínio (dataclasses imutáveis)
+└── api.py         FastAPI + Pydantic (contrato JSON em camelCase)
+```
+
+**Algoritmo:**
+
+1. Atribuição ótima só pela energia com o algoritmo húngaro (`scipy.optimize.linear_sum_assignment`).
+2. Busca local determinística: troca pares e inverte trechos (2-opt) enquanto o custo total cair, agora somando tom e BPM entre faixas vizinhas.
+
+Custo total = `peso_energia × Σ desvio da curva` + `Σ (peso_tom × custo harmônico + peso_bpm × custo de BPM)` entre vizinhas. A nota de fluidez é `100 × (1 − custo / pior custo possível)`.
+
+## Como estender
+
+| Quero… | Onde mexer |
+|---|---|
+| Trocar o Claude por outra fonte de faixas | Novo adaptador implementando `TrackDiscoveryPort` + trocar o bean em `ClaudeConfig`. Nada mais muda. |
+| Salvar crates num banco | Nova porta `CrateRepository` em `application/port/out`, adaptador JPA em `adapter/out/persistence`. |
+| Analisar áudio (BPM/tom por prévia) | Novo módulo no `sequencer` (ex.: `analysis/` com librosa) e um endpoint; no backend, nova porta `AudioAnalysisPort`. |
+| Mudar os pesos do algoritmo | `Weights` em `sequencer/model.py` (ou expor no request). |
+| Novo tipo de evento de progresso | Adicionar um `record` em `ProgressEvent`; o compilador aponta o `switch` do `WebMapper` que precisa tratar o novo tipo. |

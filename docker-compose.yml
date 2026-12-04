@@ -1,0 +1,27 @@
+# Sobe o sistema inteiro: docker compose up --build  →  http://localhost:5173
+services:
+  sequencer:
+    build: ./sequencer
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      retries: 5
+
+  backend:
+    build: ./backend
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CRATE_MODEL: ${CRATE_MODEL:-claude-opus-5-5}
+      CRATE_EFFORT: ${CRATE_EFFORT:-medium}
+      CRATE_MAX_SEARCHES: ${CRATE_MAX_SEARCHES:-10}
+      CRATE_SEQUENCER_URL: http://sequencer:8000
+    depends_on:
+      sequencer:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend

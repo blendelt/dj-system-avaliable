@@ -1,0 +1,68 @@
+package com.crate.adapter.in.web;
+
+import com.crate.adapter.in.web.dto.BriefRequest;
+import com.crate.adapter.in.web.dto.FlowDto;
+import com.crate.adapter.in.web.dto.ReplaceTrackRequest;
+import com.crate.adapter.in.web.dto.ScoreRequest;
+import com.crate.application.port.in.GenerateCrateUseCase;
+import com.crate.application.port.in.ReplaceTrackCommand;
+import com.crate.application.port.in.ReplaceTrackUseCase;
+import com.crate.application.port.in.ScoreSetUseCase;
+import com.crate.domain.model.Energy;
+import jakarta.validation.Valid;
+import java.time.Duration;
+import java.util.Optional;
+import java.util.concurrent.ExecutorService;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
+/** API HTTP do Crate. Só traduz HTTP ↔ casos de uso. */
+@RestController
+@RequestMapping("/api/crates")
+public class CrateController {
+
+    private final GenerateCrateUseCase generateCrate;
+    private final ReplaceTrackUseCase replaceTrack;
+    private final ScoreSetUseCase scoreSet;
+    private final WebMapper mapper = new WebMapper();
+    private final SseStreamer streamer;
+
+    public CrateController(GenerateCrateUseCase generateCrate, ReplaceTrackUseCase replaceTrack,
+                           ScoreSetUseCase scoreSet, ExecutorService discoveryExecutor) {
+        this.generateCrate = generateCrate;
+        this.replaceTrack = replaceTrack;
+        this.scoreSet = scoreSet;
+        this.streamer = new SseStreamer(discoveryExecutor, mapper);
+    }
+
+    /** Gera um crate. Resposta em SSE: progress* → done | error. */
+    @PostMapping(produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter generate(@Valid @RequestBody BriefRequest request) {
+        var brief = mapper.toBrief(request);
+        return streamer.stream(listener -> mapper.toDto(generateCrate.generate(brief, listener)));
+    }
+
+    /** Troca uma faixa. Resposta em SSE: progress* → done | error. */
+    @PostMapping(path = "/replacement", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter replace(@Valid @RequestBody ReplaceTrackRequest request) {
+        var command = new ReplaceTrackCommand(
+                mapper.toBrief(request.brief()),
+                Energy.clamped(request.targetEnergy()),
+                Optional.ofNullable(request.previous()).map(mapper::toTrack),
+                Optional.ofNullable(request.next()).map(mapper::toTrack),
+                request.exclusions());
+        return streamer.stream(listener -> mapper.toDto(replaceTrack.replace(command, listener)));
+    }
+
+    /** Reavalia a fluidez do set na ordem atual. */
+    @PostMapping(path = "/flow", produces = MediaType.APPLICATION_JSON_VALUE)
+    public FlowDto score(@Valid @RequestBody ScoreRequest request) {
+        var brief = mapper.toBrief(request.brief());
+        var tracks = request.tracks().stream().map(mapper::toTrack).toList();
+        return mapper.toDto(scoreSet.score(tracks, brief.curve(), Duration.ofMinutes(request.brief().durationMinutes())));
+    }
+}

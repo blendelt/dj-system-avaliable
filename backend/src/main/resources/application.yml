@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: crate
+  # Em desenvolvimento, lê o .env da raiz do projeto (ANTHROPIC_API_KEY etc.)
+  config:
+    import: "optional:file:.env[.properties],optional:file:../.env[.properties]"
+  mvc:
+    async:
+      request-timeout: 7m
+
+server:
+  port: ${PORT:8090}
+
+crate:
+  claude:
+    api-key: ${ANTHROPIC_API_KEY:}
+    model: ${CRATE_MODEL:claude-opus-5-5}
+    effort: ${CRATE_EFFORT:medium}
+    max-searches: ${CRATE_MAX_SEARCHES:10}
+    max-page-fetches: 4
+    max-continuations: 4
+    max-tokens: 32000
+  sequencer:
+    base-url: ${CRATE_SEQUENCER_URL:http://localhost:8000}
+    timeout: 10s
+  web:
+    allowed-origins: ${CRATE_ALLOWED_ORIGINS:http://localhost:5173}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

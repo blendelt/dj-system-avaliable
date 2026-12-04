@@ -1,0 +1,73 @@
+/** Tipos compartilhados com a API do backend (espelham os DTOs Java). */
+
+export type DiscoveryLevel = "KNOWN" | "BALANCED" | "UNDERGROUND";
+
+export interface Brief {
+  mood: string;
+  genres: string[];
+  referenceArtists: string[];
+  referenceTracks: string[];
+  durationMinutes: number;
+  bpmMin: number;
+  bpmMax: number;
+  discovery: DiscoveryLevel;
+  curve: number[];
+}
+
+export interface Track {
+  artist: string;
+  title: string;
+  label?: string | null;
+  releaseYear?: number | null;
+  bpm?: number | null;
+  key?: string | null;
+  energy?: number | null;
+  rationale?: string | null;
+  transitionTip?: string | null;
+  source?: string | null;
+  verified: boolean;
+}
+
+export type TransitionQuality = "smooth" | "ok" | "rough";
+
+export interface Transition {
+  fromPosition: number;
+  toPosition: number;
+  harmonicCost: number;
+  bpmCost: number;
+  energyCost: number;
+  quality: TransitionQuality;
+}
+
+export interface Flow {
+  available: boolean;
+  score: number;
+  transitions: Transition[];
+}
+
+export interface Crate {
+  title: string;
+  summary: string;
+  tracks: Track[];
+  flow: Flow;
+}
+
+/** Crate guardado no navegador, com o contexto necessário para reabrir. */
+export interface StoredCrate extends Crate {
+  id: number;
+  createdAt: number;
+  durationMinutes: number;
+}
+
+export type ProgressEvent =
+  | { type: "searching"; query: string }
+  | { type: "reading"; host: string }
+  | { type: "results"; count: number }
+  | { type: "filtering" }
+  | { type: "composing" }
+  | { type: "sequencing" };
+
+export interface ApiError {
+  code: string;
+  message: string;
+}
