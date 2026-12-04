@@ -6,17 +6,20 @@ import com.crate.application.port.out.SetSequencerPort;
 import com.crate.application.port.out.TrackDiscoveryPort;
 import com.crate.application.progress.ProgressEvent;
 import com.crate.application.progress.ProgressListener;
+import com.crate.application.quota.UsageQuota;
 import com.crate.domain.model.Brief;
 import com.crate.domain.model.Crate;
 import com.crate.domain.model.FlowReport;
 import com.crate.domain.model.SequencedSet;
 import com.crate.domain.model.Track;
+import com.crate.domain.model.UsageKind;
+import com.crate.domain.model.UserId;
 import com.crate.domain.service.SlotPlanner;
 import java.util.List;
 import java.util.Objects;
 
 /**
- * Orquestra: planeja os slots, pede as faixas à descoberta e entrega ao motor de set.
+ * Orquestra: reserva a cota, planeja os slots, pede as faixas à descoberta e entrega ao motor de set.
  * Se o motor estiver fora do ar, o crate sai na ordem sugerida pela descoberta.
  */
 public final class GenerateCrateService implements GenerateCrateUseCase {
@@ -26,15 +29,22 @@ public final class GenerateCrateService implements GenerateCrateUseCase {
     private final TrackDiscoveryPort discovery;
     private final SetSequencerPort sequencer;
     private final SlotPlanner planner;
+    private final UsageQuota quota;
 
-    public GenerateCrateService(TrackDiscoveryPort discovery, SetSequencerPort sequencer, SlotPlanner planner) {
+    public GenerateCrateService(TrackDiscoveryPort discovery, SetSequencerPort sequencer, SlotPlanner planner,
+                                UsageQuota quota) {
         this.discovery = Objects.requireNonNull(discovery);
         this.sequencer = Objects.requireNonNull(sequencer);
         this.planner = Objects.requireNonNull(planner);
+        this.quota = Objects.requireNonNull(quota);
     }
 
     @Override
-    public Crate generate(Brief brief, ProgressListener listener) {
+    public Crate generate(UserId requester, Brief brief, ProgressListener listener) {
+        return quota.consume(requester, UsageKind.CRATE, () -> discoverAndSequence(brief, listener));
+    }
+
+    private Crate discoverAndSequence(Brief brief, ProgressListener listener) {
         var discovered = discovery.discoverSet(brief, planner.plan(brief), listener);
         listener.on(new ProgressEvent.Sequencing());
         var sequenced = sequenceOrKeepOrder(brief, discovered.tracks());

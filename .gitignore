@@ -12,3 +12,7 @@ frontend/dist/
 # IDEs
 .idea/
 .vscode/
+
+# Banco local (H2)
+backend/data/
+data/

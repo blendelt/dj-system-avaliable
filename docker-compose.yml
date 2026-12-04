@@ -15,6 +15,15 @@ services:
       CRATE_EFFORT: ${CRATE_EFFORT:-medium}
       CRATE_MAX_SEARCHES: ${CRATE_MAX_SEARCHES:-10}
       CRATE_SEQUENCER_URL: http://sequencer:8000
+      CRATE_AUTH_MODE: ${CRATE_AUTH_MODE:-oauth}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      CRATE_CRATES_PER_DAY: ${CRATE_CRATES_PER_DAY:-3}
+      CRATE_REPLACEMENTS_PER_DAY: ${CRATE_REPLACEMENTS_PER_DAY:-20}
+    volumes:
+      - crate-data:/app/data      # banco H2 com a contagem de uso
     depends_on:
       sequencer:
         condition: service_healthy
@@ -25,3 +34,6 @@ services:
       - "5173:80"
     depends_on:
       - backend
+
+volumes:
+  crate-data:

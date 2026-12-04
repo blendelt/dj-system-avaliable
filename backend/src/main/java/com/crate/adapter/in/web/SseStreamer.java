@@ -3,6 +3,7 @@ package com.crate.adapter.in.web;
 import com.crate.adapter.in.web.dto.ErrorDto;
 import com.crate.application.port.out.DiscoveryFailedException;
 import com.crate.application.progress.ProgressListener;
+import com.crate.application.quota.QuotaExceededException;
 import com.crate.domain.exception.DomainException;
 import java.io.IOException;
 import java.time.Duration;
@@ -39,6 +40,8 @@ final class SseStreamer {
                 emitter.complete();
             } catch (DiscoveryFailedException e) {
                 LOG.warn("Descoberta falhou ({}): {}", e.reason(), e.getMessage());
+                finishWithError(emitter, ErrorMessages.of(e));
+            } catch (QuotaExceededException e) {
                 finishWithError(emitter, ErrorMessages.of(e));
             } catch (DomainException e) {
                 finishWithError(emitter, new ErrorDto("INVALID_INPUT", e.getMessage()));

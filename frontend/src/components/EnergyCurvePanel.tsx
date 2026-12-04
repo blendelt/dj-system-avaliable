@@ -1,10 +1,13 @@
 import { CURVE_PRESETS } from "../domain/catalog";
-import type { Brief, Track } from "../domain/types";
+import type { Account, Allowance, Brief, Track } from "../domain/types";
 import { EnergyCurveChart } from "./EnergyCurveChart";
+import { GenerateControls } from "./GenerateControls";
 
 interface Props {
   brief: Brief;
   tracks: Track[];
+  account: Account | null;
+  crates?: Allowance;
   busy: boolean;
   status: string;
   onChange: (brief: Brief) => void;
@@ -13,7 +16,7 @@ interface Props {
 }
 
 /** Curva, tempo do set, BPM e o botão de gerar. */
-export function EnergyCurvePanel({ brief, tracks, busy, status, onChange, onGenerate, onCancel }: Props) {
+export function EnergyCurvePanel({ brief, tracks, account, crates, busy, status, onChange, onGenerate, onCancel }: Props) {
   const setNumber = (key: "durationMinutes" | "bpmMin" | "bpmMax") => (raw: string) => {
     const value = Number(raw);
     if (Number.isFinite(value) && raw !== "") onChange({ ...brief, [key]: value });
@@ -38,11 +41,8 @@ export function EnergyCurvePanel({ brief, tracks, busy, status, onChange, onGene
         <NumberField id="bmin" label="BPM mín." min={60} max={200} value={brief.bpmMin} onChange={setNumber("bpmMin")} />
         <NumberField id="bmax" label="BPM máx." min={60} max={200} value={brief.bpmMax} onChange={setNumber("bpmMax")} />
       </div>
-      <div className="go">
-        <button className="btn" type="button" disabled={busy} onClick={onGenerate}>Cavar faixas</button>
-        {busy && <button className="ghost" type="button" onClick={onCancel}>Cancelar</button>}
-        <span className="status" aria-live="polite">{status}</span>
-      </div>
+      <GenerateControls account={account} crates={crates} busy={busy} status={status}
+        onGenerate={onGenerate} onCancel={onCancel} />
     </div>
   );
 }

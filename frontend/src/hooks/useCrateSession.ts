@@ -9,8 +9,11 @@ import { useLocalStorage } from "./useLocalStorage";
 export type Activity = { kind: "idle" } | { kind: "generating" } | { kind: "replacing"; index: number };
 export interface LogLine { verb: string; detail: string }
 
-/** Estado e ações do crate atual: gerar, trocar, tirar, cancelar. */
-export function useCrateSession(brief: Brief) {
+/**
+ * Estado e ações do crate atual: gerar, trocar, tirar, cancelar.
+ * {@code onUsage} é chamado depois de cada pedido ao Claude, para a tela atualizar a cota.
+ */
+export function useCrateSession(brief: Brief, onUsage: () => void = () => {}) {
   const [crate, setCrate] = useLocalStorage<StoredCrate | null>("crate.current", null);
   const [activity, setActivity] = useState<Activity>({ kind: "idle" });
   const [status, setStatus] = useState("");
@@ -42,8 +45,9 @@ export function useCrateSession(brief: Brief) {
       fail(error);
     } finally {
       setActivity({ kind: "idle" });
+      onUsage();
     }
-  }, [brief, onProgress, setCrate]);
+  }, [brief, onProgress, onUsage, setCrate]);
 
   /** O briefing do crate atual usa a duração com que ele foi gerado. */
   const crateBrief = useCallback(
@@ -88,9 +92,10 @@ export function useCrateSession(brief: Brief) {
         fail(error);
       } finally {
         setActivity({ kind: "idle" });
+        onUsage();
       }
     },
-    [brief.curve, crate, crateBrief, refreshFlow, setCrate],
+    [brief.curve, crate, crateBrief, onUsage, refreshFlow, setCrate],
   );
 
   const remove = useCallback(

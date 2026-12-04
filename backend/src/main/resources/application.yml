@@ -7,9 +7,25 @@ spring:
   mvc:
     async:
       request-timeout: 7m
+  # H2 em arquivo (pasta data/). Para PostgreSQL: CRATE_DB_URL=jdbc:postgresql://... + driver no pom.
+  datasource:
+    url: ${CRATE_DB_URL:jdbc:h2:file:./data/crate;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE}
+    username: ${CRATE_DB_USER:sa}
+    password: ${CRATE_DB_PASSWORD:}
+  autoconfigure:
+    # Sem usuário/senha gerados: o login é só por OAuth2 (ou modo local).
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
 
 server:
   port: ${PORT:8090}
+  # Atrás do nginx/Vite: usa X-Forwarded-* para montar a URL de retorno do login.
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      timeout: 30d
+      cookie:
+        same-site: lax
+        http-only: true
 
 crate:
   claude:
@@ -23,8 +39,18 @@ crate:
   sequencer:
     base-url: ${CRATE_SEQUENCER_URL:http://localhost:8000}
     timeout: 10s
-  web:
-    allowed-origins: ${CRATE_ALLOWED_ORIGINS:http://localhost:5173}
+  auth:
+    mode: ${CRATE_AUTH_MODE:oauth}
+    github:
+      client-id: ${GITHUB_CLIENT_ID:}
+      client-secret: ${GITHUB_CLIENT_SECRET:}
+    google:
+      client-id: ${GOOGLE_CLIENT_ID:}
+      client-secret: ${GOOGLE_CLIENT_SECRET:}
+  quota:
+    crates-per-day: ${CRATE_CRATES_PER_DAY:3}
+    replacements-per-day: ${CRATE_REPLACEMENTS_PER_DAY:20}
+    zone: ${CRATE_QUOTA_ZONE:America/Sao_Paulo}
 
 management:
   endpoints:
