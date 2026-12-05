@@ -2,7 +2,8 @@ package com.crate.adapter.out.claude;
 
 import com.crate.application.port.in.ReplaceTrackCommand;
 import com.crate.domain.model.Brief;
-import com.crate.domain.model.DiscoveryLevel;
+import com.crate.domain.model.Popularity;
+import com.crate.domain.model.PopularityMix;
 import com.crate.domain.model.Slot;
 import com.crate.domain.model.Track;
 import java.time.Clock;
@@ -38,7 +39,15 @@ public final class ClaudePromptFactory {
             {"artista":"","titulo":"título exato, com remixer/versão se for o caso","label":"","ano":2025,\
             "bpm":122,"tom":"8A (Camelot) ou vazio","energia":6,"porque":"uma frase: por que casa com o briefing",\
             "transicao":"dica curta de mixagem para a próxima","fonte":"URL https da página onde você confirmou a faixa",\
-            "verificada":true}""";
+            "verificada":true,"popularidade":"conhecida | mediana | rara"}""";
+
+    static final String POPULARITY_CRITERIA = """
+            Popularidade, com estes critérios:
+            - conhecida: está ou esteve nos charts (Beatport/Traxsource Top 100), sai por labels grandes, \
+            é muito tocada em sets;
+            - mediana: label média, algum destaque (charts de vertente, playlists, DJs conhecidos tocando), \
+            mas fora dos charts principais;
+            - rara: label pequena ou independente, Bandcamp, tiragem limitada, poucas reproduções.""";
 
     private final Clock clock;
 
@@ -63,12 +72,17 @@ public final class ClaudePromptFactory {
                 CURVA DE ENERGIA:
                 %s
 
+                MIX DE POPULARIDADE (obrigatório, conte antes de responder): %s
+                %s
+
                 Regras: no máximo 2 faixas do mesmo artista; não repita as faixas de referência; use as \
-                referências como bússola de som, não como lista fechada; respeite a faixa de BPM.
+                referências como bússola de som, não como lista fechada; respeite a faixa de BPM; \
+                classifique cada faixa no campo "popularidade".
 
                 Formato da resposta: {"titulo":"nome curto e evocativo para o crate",\
                 "resumo":"1–2 frases sobre o arco do set","faixas":[%s, ...]}"""
-                .formatted(slots.size(), briefText(brief), slotLines, TRACK_FORMAT);
+                .formatted(slots.size(), briefText(brief), slotLines,
+                        mixText(brief.popularity(), slots.size()), POPULARITY_CRITERIA, TRACK_FORMAT);
     }
 
     public String replacementPrompt(ReplaceTrackCommand command) {
@@ -77,17 +91,23 @@ public final class ClaudePromptFactory {
                 %s
 
                 Energia alvo do slot: %.1f/10
+                Popularidade do slot: %s
                 Faixa anterior: %s
                 Faixa seguinte: %s
                 NÃO repita nenhuma destas: %s
+
+                %s
 
                 Formato da resposta: %s"""
                 .formatted(
                         briefText(command.brief()),
                         command.targetEnergy().value(),
+                        command.popularity().map(p -> "a substituta precisa ser " + label(p))
+                                .orElse("livre, siga o briefing"),
                         command.previous().map(ClaudePromptFactory::describe).orElse("nenhuma"),
                         command.next().map(ClaudePromptFactory::describe).orElse("nenhuma"),
                         command.exclusions().isEmpty() ? "nenhuma" : String.join("; ", command.exclusions()),
+                        POPULARITY_CRITERIA,
                         TRACK_FORMAT);
     }
 
@@ -98,7 +118,6 @@ public final class ClaudePromptFactory {
                 Artistas de referência: %s
                 Faixas de referência: %s
                 Duração do set: %d min · BPM entre %d e %d
-                Descoberta: %s
                 Data de hoje: %s"""
                 .formatted(
                         b.mood().isEmpty() ? "(livre: siga as vertentes e as referências)" : b.mood(),
@@ -106,15 +125,24 @@ public final class ClaudePromptFactory {
                         joinOr(b.referenceArtists(), "nenhum"),
                         joinOr(b.referenceTracks(), "nenhuma"),
                         b.setLength().toMinutes(), b.bpmRange().min(), b.bpmRange().max(),
-                        discoveryText(b.discovery()),
                         LocalDate.now(clock).format(DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.ROOT)));
     }
 
-    static String discoveryText(DiscoveryLevel level) {
-        return switch (level) {
-            case KNOWN -> "prefira faixas reconhecíveis e testadas em pista, mas não só os maiores hits";
-            case BALANCED -> "equilibre faixas conhecidas com achados menos óbvios (selos menores, B-sides, remixes, lançamentos recentes)";
-            case UNDERGROUND -> "priorize achados underground: selos pequenos, artistas emergentes, B-sides, lançamentos recentes fora do radar; nada de hits óbvios";
+    /** Ex.: "exatamente 3 conhecidas, 5 medianas e 4 raras (total 12)". */
+    static String mixText(PopularityMix mix, int trackCount) {
+        var counts = mix.distribute(trackCount);
+        return "exatamente %d %s, %d %s e %d %s (total %d)".formatted(
+                counts.get(Popularity.KNOWN), counts.get(Popularity.KNOWN) == 1 ? "conhecida" : "conhecidas",
+                counts.get(Popularity.MIDDLE), counts.get(Popularity.MIDDLE) == 1 ? "mediana" : "medianas",
+                counts.get(Popularity.RARE), counts.get(Popularity.RARE) == 1 ? "rara" : "raras",
+                trackCount);
+    }
+
+    static String label(Popularity popularity) {
+        return switch (popularity) {
+            case KNOWN -> "conhecida";
+            case MIDDLE -> "mediana";
+            case RARE -> "rara";
         };
     }
 

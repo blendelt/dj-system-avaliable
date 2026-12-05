@@ -48,7 +48,27 @@ textarea { min-height: 110px; resize: vertical; }
 .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
 .row > * { flex: 1 1 120px; }
 input[type="range"] { width: 100%; accent-color: var(--acc); height: 32px; }
-.disc { display: flex; justify-content: space-between; font-size: 13px; color: var(--mute); }
+select { font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-height: 40px; }
+.mixhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.mixhead label { margin: 0; }
+.mixrows { display: flex; flex-direction: column; gap: 14px; }
+.mixrow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "name count btns" "bar bar bar"; gap: 6px 10px; align-items: center; }
+.mixname { grid-area: name; }
+.mixbar { grid-area: bar; }
+.mixcount { grid-area: count; }
+.mixbtns { grid-area: btns; }
+.mixname { font-size: 14px; font-weight: 600; line-height: 1.2; }
+.mixname small { display: block; font-weight: 400; font-size: 12px; color: var(--mute); }
+.mixbar { height: 8px; background: var(--bg3); border-radius: 4px; overflow: hidden; }
+.mixbar i { display: block; height: 100%; border-radius: 4px; transition: width 0.15s; }
+.mixcount { font-size: 14px; text-align: right; white-space: nowrap; }
+.mixbtns { display: flex; gap: 4px; }
+.mixbtns .ghost { min-width: 40px; min-height: 40px; padding: 0; font-size: 18px; }
+.mixtotal { margin: 8px 0 0; }
+.pop-known i, .tag-pop.pop-known { background: var(--acc); }
+.pop-middle i, .tag-pop.pop-middle { background: #d98a6f; }
+.pop-rare i, .tag-pop.pop-rare { background: #9b6fd9; }
+.tag-pop { font-size: 12px; color: var(--bg); border-radius: 6px; padding: 2px 7px; font-weight: 600; white-space: nowrap; }
 
 .fig { position: relative; height: 300px; margin: 6px 0 4px; }
 .fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }

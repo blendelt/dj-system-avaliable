@@ -21,6 +21,7 @@ public final class Track {
     private final String transitionTip;
     private final URI source;
     private final boolean verified;
+    private final Popularity popularity;
 
     private Track(Builder b) {
         if (isBlank(b.artist) || isBlank(b.title)) {
@@ -37,6 +38,7 @@ public final class Track {
         this.transitionTip = blankToNull(b.transitionTip);
         this.source = b.source != null && "https".equalsIgnoreCase(b.source.getScheme()) ? b.source : null;
         this.verified = b.verified && this.source != null;
+        this.popularity = b.popularity;
     }
 
     public static Builder builder(String artist, String title) {
@@ -54,6 +56,7 @@ public final class Track {
     public Optional<String> transitionTip() { return Optional.ofNullable(transitionTip); }
     /** Página (sempre https) onde a faixa foi confirmada. */
     public Optional<URI> source() { return Optional.ofNullable(source); }
+    public Optional<Popularity> popularity() { return Optional.ofNullable(popularity); }
     /** Só é verdadeiro quando existe uma fonte que comprove a faixa. */
     public boolean verified() { return verified; }
 
@@ -64,7 +67,8 @@ public final class Track {
 
     public Builder toBuilder() {
         return new Builder(artist, title).label(label).releaseYear(releaseYear).bpm(bpm).key(key).energy(energy)
-                .rationale(rationale).transitionTip(transitionTip).source(source).verified(verified);
+                .rationale(rationale).transitionTip(transitionTip).source(source).verified(verified)
+                .popularity(popularity);
     }
 
     private static boolean isBlank(String s) { return s == null || s.isBlank(); }
@@ -85,6 +89,7 @@ public final class Track {
         private String transitionTip;
         private URI source;
         private boolean verified;
+        private Popularity popularity;
 
         private Builder(String artist, String title) {
             this.artist = artist;
@@ -100,6 +105,7 @@ public final class Track {
         public Builder transitionTip(String v) { this.transitionTip = v; return this; }
         public Builder source(URI v) { this.source = v; return this; }
         public Builder verified(boolean v) { this.verified = v; return this; }
+        public Builder popularity(Popularity v) { this.popularity = v; return this; }
         public Track build() { return new Track(this); }
     }
 }

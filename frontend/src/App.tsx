@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AccountBar } from "./components/AccountBar";
 import { BriefingPanel } from "./components/BriefingPanel";
 import { CratePanel } from "./components/CratePanel";
@@ -7,13 +7,15 @@ import { EmptyState } from "./components/EmptyState";
 import { EnergyCurvePanel } from "./components/EnergyCurvePanel";
 import { SavedCrates } from "./components/SavedCrates";
 import { DEFAULT_BRIEF } from "./domain/catalog";
+import { withPopularity } from "./domain/popularity";
 import type { Brief, StoredCrate } from "./domain/types";
 import { useAccount } from "./hooks/useAccount";
 import { useCrateSession } from "./hooks/useCrateSession";
 import { useLocalStorage } from "./hooks/useLocalStorage";
 
 export function App() {
-  const [brief, setBrief] = useLocalStorage<Brief>("crate.brief", DEFAULT_BRIEF);
+  const [storedBrief, setBrief] = useLocalStorage<Brief>("crate.brief", DEFAULT_BRIEF);
+  const brief = useMemo(() => withPopularity(storedBrief), [storedBrief]);
   const [saved, setSaved] = useLocalStorage<StoredCrate[]>("crate.saved", []);
   const { account, refresh, signOut, allowance } = useAccount();
   const session = useCrateSession(brief, refresh);

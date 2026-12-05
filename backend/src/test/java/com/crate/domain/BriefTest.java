@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.crate.domain.exception.InvalidBriefException;
 import com.crate.domain.model.BpmRange;
 import com.crate.domain.model.Brief;
+import com.crate.domain.model.PopularityMix;
 import com.crate.domain.model.EnergyCurve;
 import java.time.Duration;
 import java.util.Arrays;
@@ -24,7 +25,7 @@ class BriefTest {
         assertThat(brief.mood()).isEqualTo("noite");
         assertThat(brief.genres()).containsExactly("Techno");
         assertThat(brief.referenceArtists()).isEmpty();
-        assertThat(brief.discovery()).isNotNull();
+        assertThat(brief.popularity()).isEqualTo(PopularityMix.BALANCED);
     }
 
     @Test

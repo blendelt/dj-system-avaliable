@@ -58,7 +58,8 @@ public class CrateController {
                 Energy.clamped(request.targetEnergy()),
                 Optional.ofNullable(request.previous()).map(mapper::toTrack),
                 Optional.ofNullable(request.next()).map(mapper::toTrack),
-                request.exclusions());
+                request.exclusions(),
+                mapper.toPopularity(request.popularity()));
         return streamer.stream(listener -> mapper.toDto(replaceTrack.replace(requester, command, listener)));
     }
 

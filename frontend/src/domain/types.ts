@@ -1,6 +1,13 @@
 /** Tipos compartilhados com a API do backend (espelham os DTOs Java). */
 
-export type DiscoveryLevel = "KNOWN" | "BALANCED" | "UNDERGROUND";
+export type Popularity = "known" | "middle" | "rare";
+
+/** Pesos de faixas conhecidas, medianas e raras (na tela, quantidades que somam o total do set). */
+export interface PopularityMix {
+  known: number;
+  middle: number;
+  rare: number;
+}
 
 export interface Brief {
   mood: string;
@@ -10,7 +17,7 @@ export interface Brief {
   durationMinutes: number;
   bpmMin: number;
   bpmMax: number;
-  discovery: DiscoveryLevel;
+  popularity: PopularityMix;
   curve: number[];
 }
 
@@ -26,6 +33,7 @@ export interface Track {
   transitionTip?: string | null;
   source?: string | null;
   verified: boolean;
+  popularity?: Popularity | null;
 }
 
 export type TransitionQuality = "smooth" | "ok" | "rough";

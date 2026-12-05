@@ -2,7 +2,8 @@ import type { Brief } from "./types";
 
 export const GENRES = [
   "House", "Deep House", "Organic House", "Afro House", "Melodic House", "Melodic Techno",
-  "Progressive", "Techno", "Hard Techno", "Minimal / Deep Tech", "Tech House", "Indie Dance",
+  "Progressive", "Techno", "Hard Techno", "Minimal", "Minimal House", "Minimal Romeno", "Minimal / Deep Tech",
+  "Tech House", "Indie Dance",
   "Nu-Disco / Disco", "Breaks", "Drum & Bass", "Trance", "Downtempo", "Brasilidades",
 ] as const;
 
@@ -29,6 +30,6 @@ export const DEFAULT_BRIEF: Brief = {
   durationMinutes: 120,
   bpmMin: 120,
   bpmMax: 126,
-  discovery: "BALANCED",
+  popularity: { known: 30, middle: 40, rare: 30 },
   curve: [...CURVE_PRESETS.Jornada!],
 };
