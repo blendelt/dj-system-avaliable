@@ -29,6 +29,8 @@ server:
 
 crate:
   claude:
+    # auto: chave da API se houver; senão, no modo local, o Claude Code logado nesta máquina
+    engine: ${CRATE_CLAUDE_ENGINE:auto}
     api-key: ${ANTHROPIC_API_KEY:}
     model: ${CRATE_MODEL:claude-opus-5-5}
     effort: ${CRATE_EFFORT:medium}
@@ -36,6 +38,8 @@ crate:
     max-page-fetches: 4
     max-continuations: 4
     max-tokens: 32000
+    cli-command: ${CRATE_CLAUDE_CLI:claude}
+    cli-timeout: ${CRATE_CLAUDE_CLI_TIMEOUT:10m}
   sequencer:
     base-url: ${CRATE_SEQUENCER_URL:http://localhost:8000}
     timeout: 10s

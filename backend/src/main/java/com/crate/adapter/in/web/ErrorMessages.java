@@ -12,9 +12,10 @@ final class ErrorMessages {
 
     static ErrorDto of(DiscoveryFailedException e) {
         var message = switch (e.reason()) {
-            case NOT_CONFIGURED -> "Falta a chave da API: defina ANTHROPIC_API_KEY no backend (veja o README).";
-            case UNAUTHORIZED -> "A chave da API foi recusada. Confira o ANTHROPIC_API_KEY e se a busca na web está liberada.";
-            case RATE_LIMITED -> "Limite de uso da API atingido. Espere um pouco e tente de novo.";
+            case NOT_CONFIGURED -> "Não achei um Claude para usar. Faça login no Claude Code nesta máquina (comando claude) "
+                    + "e rode o backend fora do Docker em modo local, ou defina ANTHROPIC_API_KEY (veja o README).";
+            case UNAUTHORIZED -> "O acesso ao Claude foi recusado. Confira o ANTHROPIC_API_KEY (ou o login do Claude Code) e se a busca na web está liberada.";
+            case RATE_LIMITED -> "Limite de uso do Claude atingido (da API ou da sua assinatura). Espere um pouco e tente de novo.";
             case REFUSED -> "O Claude recusou esse pedido. Tente reformular o briefing.";
             case INVALID_RESPONSE -> "A resposta veio num formato inesperado. Tente de novo.";
             case UNAVAILABLE -> "Não consegui falar com o Claude agora. Tente de novo em instantes.";
