@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { JOURNEY_PRESETS, journeyForSlots, starsForEnergy, starsText } from "./colors";
+import { journeyForSlots, starsForEnergy, starsText } from "./colors";
+import type { TrackColor } from "./types";
+
+const SIX: TrackColor[] = ["pink", "purple", "orange", "green", "red", "aqua"];
 
 describe("jornada de cores", () => {
   it("divide o set em trechos iguais, como o backend", () => {
-    expect(journeyForSlots(JOURNEY_PRESETS.Crescente!, 12)).toEqual([
+    expect(journeyForSlots(SIX, 12)).toEqual([
       "pink", "pink", "purple", "purple", "orange", "orange", "green", "green", "red", "red", "aqua", "aqua",
     ]);
-    expect(journeyForSlots(JOURNEY_PRESETS.Crescente!, 4)).toEqual(["pink", "orange", "green", "aqua"]);
+    expect(journeyForSlots(SIX, 4)).toEqual(["pink", "orange", "green", "aqua"]);
     expect(journeyForSlots([], 10)).toEqual([]);
   });
 
