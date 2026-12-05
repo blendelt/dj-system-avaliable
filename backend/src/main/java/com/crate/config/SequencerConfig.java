@@ -17,7 +17,12 @@ public class SequencerConfig {
 
     @Bean
     SetSequencerPort setSequencerPort(RestClient.Builder builder, SequencerProperties properties) {
-        var httpClient = HttpClient.newBuilder().connectTimeout(properties.timeout()).build();
+        // HTTP/1.1 fixo: o padrão do JDK tenta "upgrade" para HTTP/2 em http://, e o uvicorn
+        // recusa o corpo do pedido (422). O motor é interno, não ganha nada com HTTP/2.
+        var httpClient = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(properties.timeout())
+                .build();
         var requestFactory = new JdkClientHttpRequestFactory(httpClient);
         requestFactory.setReadTimeout(properties.timeout());
         var restClient = builder.baseUrl(properties.baseUrl().toString()).requestFactory(requestFactory).build();
