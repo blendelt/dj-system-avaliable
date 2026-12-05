@@ -3,14 +3,16 @@ package com.crate.support;
 import com.crate.application.quota.UsageQuota;
 import com.crate.domain.model.BpmRange;
 import com.crate.domain.model.Brief;
-import com.crate.domain.model.Crate;
-import com.crate.domain.model.FlowReport;
-import com.crate.domain.model.Popularity;
 import com.crate.domain.model.CamelotKey;
+import com.crate.domain.model.Crate;
 import com.crate.domain.model.Energy;
 import com.crate.domain.model.EnergyCurve;
+import com.crate.domain.model.FlowReport;
+import com.crate.domain.model.Popularity;
 import com.crate.domain.model.PopularityMix;
+import com.crate.domain.model.Stars;
 import com.crate.domain.model.Track;
+import com.crate.domain.model.TrackColor;
 import com.crate.domain.model.TransitionQuality;
 import com.crate.domain.model.TransitionReport;
 import com.crate.domain.model.UsagePolicy;
@@ -44,7 +46,7 @@ public final class Fixtures {
         var first = track("Âme", "Rej", 5, 122, "8A").toBuilder()
                 .label("Innervisions").releaseYear(2005).rationale("abre o set").transitionTip("blend longo")
                 .source(URI.create("https://www.beatport.com/track/rej/1")).verified(true)
-                .popularity(Popularity.KNOWN).build();
+                .popularity(Popularity.KNOWN).stars(new Stars(2)).color(TrackColor.PURPLE).build();
         var second = track("Barac", "Hypnotic Grayscale", 6, 124, "9A").toBuilder()
                 .popularity(Popularity.RARE).build();
         var flow = FlowReport.of(81, List.of(new TransitionReport(1, 2, 0.1, 0.2, 0.3, TransitionQuality.SMOOTH)));

@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.crate.domain.model.Crate;
 import com.crate.domain.model.Playlist;
 import com.crate.domain.model.Popularity;
+import com.crate.domain.model.Stars;
+import com.crate.domain.model.TrackColor;
 import com.crate.domain.model.TransitionQuality;
 import com.crate.domain.model.UserId;
 import com.crate.support.Fixtures;
@@ -53,6 +55,9 @@ class JdbcPlaylistRepositoryAdapterTest {
         assertThat(first.verified()).isTrue();
         assertThat(first.popularity()).contains(Popularity.KNOWN);
         assertThat(first.label()).contains("Innervisions");
+        assertThat(first.stars()).contains(new Stars(2));
+        assertThat(first.color()).contains(TrackColor.PURPLE);
+        assertThat(loaded.crate().tracks().get(1).color()).isEmpty();
         assertThat(loaded.crate().tracks().get(1).popularity()).contains(Popularity.RARE);
         assertThat(loaded.crate().flow().transitions().getFirst().quality()).isEqualTo(TransitionQuality.SMOOTH);
     }

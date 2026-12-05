@@ -164,3 +164,25 @@ ol.list { list-style: none; margin: 0; padding: 0; border-top: 3px solid var(--i
   .trk, .log li { animation: rise 0.35s ease both; }
   @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 }
+
+/* estrelas e cores */
+.tag-color { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; border-radius: 6px; padding: 2px 7px; color: var(--ink); border: 1px solid var(--c); white-space: nowrap; }
+.tag-color::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.stars { color: #ffd166; font-size: 14px; letter-spacing: 1px; white-space: nowrap; }
+.stars .off { color: var(--line); }
+.jdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+.journey { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; counter-reset: step; }
+.jstep { display: inline-flex; align-items: center; gap: 4px; background: var(--bg3); border: 1px solid var(--c); border-radius: 999px; padding: 3px 4px 3px 10px; font-size: 14px; counter-increment: step; }
+.jstep::before { content: counter(step); font-size: 11px; color: var(--mute); margin-right: 2px; }
+.jstep button { background: none; border: 0; color: var(--mute); font: inherit; font-size: 16px; line-height: 1; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; }
+.jstep button:hover:not(:disabled) { color: var(--ink); background: var(--bg2); }
+.jstep button:disabled { opacity: 0.3; cursor: default; }
+.palette { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip.swatch { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; min-height: 36px; padding: 6px 11px; }
+.chip.swatch:disabled { opacity: 0.4; cursor: default; }
+.jstrip { display: flex; gap: 2px; height: 10px; margin-top: 10px; border-radius: 5px; overflow: hidden; }
+.jstrip i { flex: 1; }
+.legend { margin-top: 16px; font-size: 14px; }
+.legend summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.legend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 28px; }
+.legend ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; color: var(--mute); }

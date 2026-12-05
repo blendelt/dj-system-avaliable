@@ -15,6 +15,7 @@ class TrackFeatures:
     energy: float | None
     bpm: float | None
     key: CamelotKey | None
+    color: str | None = None  # atmosfera (purple, pink, orange, red, aqua, green, blue)
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,6 +25,7 @@ class Weights:
     energy: float = 1.0
     harmonic: float = 0.8
     bpm: float = 0.6
+    color: float = 0.9  # só conta quando o DJ pediu uma jornada de cores
 
 
 class Quality(str, Enum):

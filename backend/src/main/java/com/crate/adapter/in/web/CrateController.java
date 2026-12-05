@@ -11,7 +11,6 @@ import com.crate.application.port.in.ReplaceTrackUseCase;
 import com.crate.application.port.in.ScoreSetUseCase;
 import com.crate.domain.model.Energy;
 import jakarta.validation.Valid;
-import java.time.Duration;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import org.springframework.http.MediaType;
@@ -59,7 +58,9 @@ public class CrateController {
                 Optional.ofNullable(request.previous()).map(mapper::toTrack),
                 Optional.ofNullable(request.next()).map(mapper::toTrack),
                 request.exclusions(),
-                mapper.toPopularity(request.popularity()));
+                mapper.toPopularity(request.popularity()),
+                mapper.toStars(request.stars()),
+                mapper.toColor(request.color()));
         return streamer.stream(listener -> mapper.toDto(replaceTrack.replace(requester, command, listener)));
     }
 
@@ -68,6 +69,6 @@ public class CrateController {
     public FlowDto score(@Valid @RequestBody ScoreRequest request) {
         var brief = mapper.toBrief(request.brief());
         var tracks = request.tracks().stream().map(mapper::toTrack).toList();
-        return mapper.toDto(scoreSet.score(tracks, brief.curve(), Duration.ofMinutes(request.brief().durationMinutes())));
+        return mapper.toDto(scoreSet.score(tracks, brief));
     }
 }

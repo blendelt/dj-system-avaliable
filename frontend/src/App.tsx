@@ -8,7 +8,7 @@ import { EmptyState } from "./components/EmptyState";
 import { EnergyCurvePanel } from "./components/EnergyCurvePanel";
 import { PlaylistsView } from "./components/PlaylistsView";
 import { DEFAULT_BRIEF } from "./domain/catalog";
-import { withPopularity } from "./domain/popularity";
+import { normalizeBrief } from "./domain/popularity";
 import type { Brief, Playlist, StoredCrate } from "./domain/types";
 import { useAccount } from "./hooks/useAccount";
 import { useCrateSession } from "./hooks/useCrateSession";
@@ -21,7 +21,7 @@ const viewFromHash = (): View => (window.location.hash === "#playlists" ? "playl
 
 export function App() {
   const [storedBrief, setBrief] = useLocalStorage<Brief>("crate.brief", DEFAULT_BRIEF);
-  const brief = useMemo(() => withPopularity(storedBrief), [storedBrief]);
+  const brief = useMemo(() => normalizeBrief(storedBrief), [storedBrief]);
   /** Crates salvos só no navegador, de antes das playlists no servidor: dá para importar. */
   const [legacy, setLegacy] = useLocalStorage<StoredCrate[]>("crate.saved", []);
   const { account, refresh, signOut, allowance } = useAccount();
@@ -74,7 +74,7 @@ export function App() {
       ...playlist.crate, id: Date.now(), createdAt: playlist.createdAt,
       durationMinutes: playlist.brief.durationMinutes, playlistId: playlist.id,
     };
-    setBrief(withPopularity(playlist.brief));
+    setBrief(normalizeBrief(playlist.brief));
     session.setCrate(opened);
     setLastSaved(opened);
     goTo("create");

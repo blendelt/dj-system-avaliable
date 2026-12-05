@@ -1,11 +1,11 @@
 package com.crate.config;
 
 import com.crate.application.playlist.PlaylistService;
-import com.crate.application.port.in.ManagePlaylistsUseCase;
-import com.crate.application.port.out.PlaylistRepositoryPort;
 import com.crate.application.port.in.GenerateCrateUseCase;
+import com.crate.application.port.in.ManagePlaylistsUseCase;
 import com.crate.application.port.in.ReplaceTrackUseCase;
 import com.crate.application.port.in.ScoreSetUseCase;
+import com.crate.application.port.out.PlaylistRepositoryPort;
 import com.crate.application.port.out.SetSequencerPort;
 import com.crate.application.port.out.TrackDiscoveryPort;
 import com.crate.application.port.out.UsageLedgerPort;

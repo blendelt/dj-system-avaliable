@@ -16,9 +16,10 @@ def evaluate(
     tracks: Sequence[TrackFeatures],
     targets: Sequence[float],
     weights: Weights | None = None,
+    target_colors: Sequence[str | None] | None = None,
 ) -> FlowReport:
     weights = weights or Weights()
-    model = CostModel(tracks, targets, weights)
+    model = CostModel(tracks, targets, weights, target_colors)
     if model.size == 0:
         return FlowReport(score=0, transitions=[])
 

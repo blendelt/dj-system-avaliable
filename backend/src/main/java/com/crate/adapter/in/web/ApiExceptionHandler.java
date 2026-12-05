@@ -1,8 +1,8 @@
 package com.crate.adapter.in.web;
 
+import com.crate.adapter.in.web.auth.NotSignedInException;
 import com.crate.application.playlist.PlaylistLimitReachedException;
 import com.crate.application.playlist.PlaylistNotFoundException;
-import com.crate.adapter.in.web.auth.NotSignedInException;
 import com.crate.domain.exception.DomainException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;

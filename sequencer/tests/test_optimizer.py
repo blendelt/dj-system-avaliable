@@ -48,3 +48,28 @@ def test_score_is_high_for_a_perfect_set_and_low_for_a_chaotic_one():
     targets = [3, 5, 7]
     assert evaluate([0, 1, 2], smooth, targets).score > 90
     assert evaluate([0, 1, 2], chaotic, targets).score < 40
+
+
+def colored(energy, color):
+    return TrackFeatures(energy=energy, bpm=124, key=CamelotKey.parse("8A"), color=color)
+
+
+def test_follows_the_color_journey_when_energies_tie():
+    # mesma energia em tudo: só a jornada de cores decide a ordem
+    tracks = [colored(6, "red"), colored(6, "pink"), colored(6, "aqua"), colored(6, "purple")]
+    journey = ["pink", "purple", "red", "aqua"]
+    order = SetOptimizer().sequence(tracks, [6, 6, 6, 6], journey)
+    assert [tracks[i].color for i in order] == journey
+
+
+def test_without_journey_colors_do_not_change_the_order():
+    tracks = [colored(9, "pink"), colored(3, "aqua"), colored(6, "red")]
+    assert SetOptimizer().sequence(tracks, [3, 6, 9]) == [1, 2, 0]
+    assert SetOptimizer().sequence(tracks, [3, 6, 9], [None, None, None]) == [1, 2, 0]
+
+
+def test_color_mismatch_lowers_the_score():
+    tracks = [colored(6, "pink"), colored(6, "red")]
+    right = evaluate([0, 1], tracks, [6, 6], target_colors=["pink", "red"])
+    wrong = evaluate([1, 0], tracks, [6, 6], target_colors=["pink", "red"])
+    assert right.score > wrong.score

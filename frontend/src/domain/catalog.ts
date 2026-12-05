@@ -32,4 +32,5 @@ export const DEFAULT_BRIEF: Brief = {
   bpmMax: 126,
   popularity: { known: 30, middle: 40, rare: 30 },
   curve: [...CURVE_PRESETS.Jornada!],
+  colorJourney: [],
 };

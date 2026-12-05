@@ -8,9 +8,10 @@ final class SequencerContract {
     private SequencerContract() {
     }
 
-    record TrackFeatures(Double energy, Integer bpm, String key) {}
+    record TrackFeatures(Double energy, Integer bpm, String key, String color) {}
 
-    record SetRequest(List<TrackFeatures> tracks, List<Double> targetEnergies) {}
+    /** {@code targetColors} só vai quando o DJ pediu uma jornada de cores (senão, null). */
+    record SetRequest(List<TrackFeatures> tracks, List<Double> targetEnergies, List<String> targetColors) {}
 
     record Transition(int fromPosition, int toPosition, double harmonicCost, double bpmCost, double energyCost, String quality) {}
 

@@ -5,7 +5,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
 
-/** O pedido do DJ: sensação, vertentes, referências, tempo, mix de popularidade e curva de energia. */
+/** O pedido do DJ: sensação, vertentes, referências, tempo, mix de popularidade, curva de energia e jornada de cores. */
 public record Brief(
         String mood,
         List<String> genres,
@@ -14,7 +14,8 @@ public record Brief(
         Duration setLength,
         BpmRange bpmRange,
         PopularityMix popularity,
-        EnergyCurve curve) {
+        EnergyCurve curve,
+        ColorJourney colorJourney) {
 
     public static final int MAX_MOOD_LENGTH = 2000;
     public static final int MAX_LIST_SIZE = 20;
@@ -36,6 +37,13 @@ public record Brief(
         Objects.requireNonNull(bpmRange, "bpmRange");
         popularity = popularity == null ? PopularityMix.BALANCED : popularity;
         Objects.requireNonNull(curve, "curve");
+        colorJourney = colorJourney == null ? ColorJourney.FREE : colorJourney;
+    }
+
+    /** Briefing sem jornada de cores (cores livres). */
+    public Brief(String mood, List<String> genres, List<String> referenceArtists, List<String> referenceTracks,
+                 Duration setLength, BpmRange bpmRange, PopularityMix popularity, EnergyCurve curve) {
+        this(mood, genres, referenceArtists, referenceTracks, setLength, bpmRange, popularity, curve, ColorJourney.FREE);
     }
 
     private static List<String> cleanList(List<String> values, String label) {

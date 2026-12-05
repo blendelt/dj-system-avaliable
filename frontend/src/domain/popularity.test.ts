@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BALANCED_MIX, bump, canBump, distribute, matchingPreset, POPULARITY_PRESETS, trackCountFor, withPopularity } from "./popularity";
+import { BALANCED_MIX, bump, canBump, distribute, matchingPreset, POPULARITY_PRESETS, trackCountFor, normalizeBrief } from "./popularity";
 import type { PopularityMix } from "./types";
 
 const sum = (m: PopularityMix) => m.known + m.middle + m.rare;
@@ -39,7 +39,8 @@ describe("mix de popularidade", () => {
     expect(matchingPreset({ known: 7, middle: 7, rare: 6 }, 20)).toBeNull();
     const old = { mood: "", genres: [], referenceArtists: [], referenceTracks: [], durationMinutes: 60,
       bpmMin: 120, bpmMax: 126, curve: [3, 8], discovery: "UNDERGROUND" };
-    expect(withPopularity(old).popularity).toEqual(POPULARITY_PRESETS.Digger);
-    expect("discovery" in withPopularity(old)).toBe(false);
+    expect(normalizeBrief(old).popularity).toEqual(POPULARITY_PRESETS.Digger);
+    expect("discovery" in normalizeBrief(old)).toBe(false);
+    expect(normalizeBrief(old).colorJourney).toEqual([]);
   });
 });

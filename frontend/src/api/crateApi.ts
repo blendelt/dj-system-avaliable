@@ -16,6 +16,9 @@ export interface ReplacementRequest {
   exclusions: string[];
   /** Popularidade do slot: a substituta deve ser do mesmo tipo da faixa que sai. */
   popularity: Track["popularity"];
+  /** Estrelas e cor do slot: a substituta mantém o momento e a atmosfera da faixa que sai. */
+  stars: Track["stars"];
+  color: Track["color"];
 }
 
 export function replaceTrack(request: ReplacementRequest, onProgress: OnProgress, signal: AbortSignal): Promise<Track> {

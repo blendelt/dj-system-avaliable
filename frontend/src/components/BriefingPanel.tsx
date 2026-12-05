@@ -1,5 +1,6 @@
 import { GENRES } from "../domain/catalog";
 import type { Brief } from "../domain/types";
+import { ColorJourneyField } from "./ColorJourneyField";
 import { PopularityMixField } from "./PopularityMixField";
 import { TagInput } from "./TagInput";
 
@@ -8,7 +9,7 @@ interface Props {
   onChange: (brief: Brief) => void;
 }
 
-/** Sensação, vertentes, referências e mix de popularidade. */
+/** Sensação, vertentes, referências, mix de popularidade e jornada de cores. */
 export function BriefingPanel({ brief, onChange }: Props) {
   const set = <K extends keyof Brief>(key: K, value: Brief[K]) => onChange({ ...brief, [key]: value });
   const toggleGenre = (genre: string) =>
@@ -47,6 +48,9 @@ export function BriefingPanel({ brief, onChange }: Props) {
 
       <PopularityMixField mix={brief.popularity} durationMinutes={brief.durationMinutes}
         onChange={(popularity) => set("popularity", popularity)} />
+
+      <ColorJourneyField journey={brief.colorJourney} durationMinutes={brief.durationMinutes}
+        onChange={(colorJourney) => set("colorJourney", colorJourney)} />
     </div>
   );
 }

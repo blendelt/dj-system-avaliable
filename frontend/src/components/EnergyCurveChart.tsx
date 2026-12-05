@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { clamp, energyAt, formatClock } from "../domain/energy";
 import type { Track } from "../domain/types";
+import { COLORS } from "../domain/colors";
 
 interface Props {
   curve: number[];
@@ -85,7 +86,9 @@ export function EnergyCurveChart({ curve, durationMinutes, tracks, onChange }: P
               const cy = y(clamp(track.energy ?? energyAt(curve, t), 1, 10));
               return (
                 <g key={`${track.artist}-${track.title}-${i}`}>
-                  <circle cx={cx} cy={cy} r="10" fill="var(--ink)" />
+                  <circle cx={cx} cy={cy} r="10" fill={track.color ? COLORS[track.color].hex : "var(--ink)"}>
+                    <title>{`${i + 1}. ${track.artist} – ${track.title}${track.color ? ` · ${COLORS[track.color].label}` : ""}${track.stars ? ` · ${track.stars}★` : ""}`}</title>
+                  </circle>
                   <text x={cx} y={cy + 4} fontSize="11" fontWeight="700" textAnchor="middle" fill="var(--bg)">{i + 1}</text>
                 </g>
               );
