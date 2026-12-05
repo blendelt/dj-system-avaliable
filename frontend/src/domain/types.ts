@@ -105,8 +105,9 @@ export type UsageKind = "crate" | "replacement";
 export interface Allowance {
   kind: UsageKind;
   used: number;
-  limit: number;
-  remaining: number;
+  /** Nulos quando não há limite (modo local, ou cota desligada com -1). */
+  limit: number | null;
+  remaining: number | null;
 }
 
 /** GET /api/me: quem está logado, como entrar e quanto da cota de hoje sobrou. */
