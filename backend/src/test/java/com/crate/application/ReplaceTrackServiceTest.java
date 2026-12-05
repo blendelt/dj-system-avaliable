@@ -41,16 +41,17 @@ class ReplaceTrackServiceTest {
     @Test
     void returnsNewTrack() {
         var fresh = Fixtures.track("Nova", "Faixa", 6, 121, "8B");
-        assertThat(new ReplaceTrackService(returning(fresh)).replace(command(List.of("Velha – Faixa")), ProgressListener.NONE))
+        assertThat(new ReplaceTrackService(returning(fresh), Fixtures.generousQuota())
+                .replace(Fixtures.DJ, command(List.of("Velha – Faixa")), ProgressListener.NONE))
                 .isSameAs(fresh);
     }
 
     @Test
     void rejectsRepeatedTrackIgnoringCaseAndPunctuation() {
         var repeated = Fixtures.track("Âme", "Rej", 6, 121, "8B");
-        var service = new ReplaceTrackService(returning(repeated));
+        var service = new ReplaceTrackService(returning(repeated), Fixtures.generousQuota());
 
-        assertThatThrownBy(() -> service.replace(command(List.of("ÂME - rej")), ProgressListener.NONE))
+        assertThatThrownBy(() -> service.replace(Fixtures.DJ, command(List.of("ÂME - rej")), ProgressListener.NONE))
                 .isInstanceOf(DiscoveryFailedException.class);
     }
 }

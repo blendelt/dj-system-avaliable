@@ -1,4 +1,5 @@
 import type { ApiError, ProgressEvent } from "../domain/types";
+import { apiHeaders } from "./http";
 
 /** Erro devolvido pela API, com código estável para o código e mensagem para o DJ. */
 export class CrateApiError extends Error {
@@ -19,7 +20,7 @@ export async function postWithProgress<T>(
 ): Promise<T> {
   const response = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+    headers: apiHeaders({ "Content-Type": "application/json", Accept: "text/event-stream" }),
     body: JSON.stringify(body),
     signal,
   });
@@ -67,6 +68,8 @@ function parseFrame(raw: string): { event: string; data: unknown } | null {
 
 async function describeHttpError(response: Response): Promise<string> {
   if (response.status === 400) return "O briefing tem algum valor inválido. Confira BPM, duração e curva.";
+  if (response.status === 401) return "Sua sessão terminou. Entre de novo para continuar.";
+  if (response.status === 403) return "A página ficou desatualizada. Recarregue e tente de novo.";
   if (response.status >= 500 || response.status === 404) return "O backend não respondeu. Ele está rodando na porta 8090?";
   return (await response.text()) || `Erro ${response.status}`;
 }

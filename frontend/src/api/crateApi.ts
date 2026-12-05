@@ -1,4 +1,5 @@
 import type { Brief, Crate, Flow, ProgressEvent, Track } from "../domain/types";
+import { apiHeaders } from "./http";
 import { postWithProgress } from "./sse";
 
 type OnProgress = (event: ProgressEvent) => void;
@@ -23,7 +24,7 @@ export function replaceTrack(request: ReplacementRequest, onProgress: OnProgress
 export async function scoreFlow(brief: Brief, tracks: Track[]): Promise<Flow> {
   const response = await fetch("/api/crates/flow", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: apiHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify({ brief, tracks }),
   });
   if (!response.ok) return { available: false, score: 0, transitions: [] };

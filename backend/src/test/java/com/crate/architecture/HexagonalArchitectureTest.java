@@ -30,4 +30,14 @@ class HexagonalArchitectureTest {
     static final ArchRule onlyClaudeAdapterUsesAnthropicSdk = noClasses().that()
             .resideOutsideOfPackages("..adapter.out.claude..", "..config..")
             .should().dependOnClassesThat().resideInAPackage("com.anthropic..");
+
+    @ArchTest
+    static final ArchRule onlyPersistenceAdapterTouchesSql = noClasses().that()
+            .resideOutsideOfPackages("..adapter.out.persistence..", "..config..")
+            .should().dependOnClassesThat().resideInAnyPackage("org.springframework.jdbc..", "java.sql..");
+
+    @ArchTest
+    static final ArchRule securityStaysAtTheEdge = noClasses().that()
+            .resideOutsideOfPackages("..adapter.in.web..", "..config..")
+            .should().dependOnClassesThat().resideInAPackage("org.springframework.security..");
 }

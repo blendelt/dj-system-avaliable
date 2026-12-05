@@ -55,7 +55,8 @@ class GenerateCrateServiceTest {
         };
         var events = new ArrayList<ProgressEvent>();
 
-        var crate = new GenerateCrateService(discovery, sequencer, new SlotPlanner()).generate(Fixtures.brief(60), events::add);
+        var crate = new GenerateCrateService(discovery, sequencer, new SlotPlanner(), Fixtures.generousQuota())
+                .generate(Fixtures.DJ, Fixtures.brief(60), events::add);
 
         assertThat(crate.tracks()).containsExactly(a, b);
         assertThat(crate.flow().score()).isEqualTo(91);
@@ -76,8 +77,8 @@ class GenerateCrateServiceTest {
             }
         };
 
-        var crate = new GenerateCrateService(discovery, downSequencer, new SlotPlanner())
-                .generate(Fixtures.brief(60), ProgressListener.NONE);
+        var crate = new GenerateCrateService(discovery, downSequencer, new SlotPlanner(), Fixtures.generousQuota())
+                .generate(Fixtures.DJ, Fixtures.brief(60), ProgressListener.NONE);
 
         assertThat(crate.tracks()).containsExactly(b, a);
         assertThat(crate.flow().available()).isFalse();

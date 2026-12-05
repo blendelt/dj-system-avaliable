@@ -71,3 +71,21 @@ export interface ApiError {
   code: string;
   message: string;
 }
+
+export type UsageKind = "crate" | "replacement";
+
+export interface Allowance {
+  kind: UsageKind;
+  used: number;
+  limit: number;
+  remaining: number;
+}
+
+/** GET /api/me: quem está logado, como entrar e quanto da cota de hoje sobrou. */
+export interface Account {
+  authenticated: boolean;
+  mode: "oauth" | "local";
+  providers: string[];
+  user: { name: string; avatarUrl: string | null; provider: string } | null;
+  usage: Allowance[];
+}

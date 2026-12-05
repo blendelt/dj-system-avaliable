@@ -5,10 +5,14 @@ import com.crate.application.port.in.ReplaceTrackUseCase;
 import com.crate.application.port.in.ScoreSetUseCase;
 import com.crate.application.port.out.SetSequencerPort;
 import com.crate.application.port.out.TrackDiscoveryPort;
+import com.crate.application.port.out.UsageLedgerPort;
+import com.crate.application.quota.UsageQuota;
 import com.crate.application.service.GenerateCrateService;
 import com.crate.application.service.ReplaceTrackService;
 import com.crate.application.service.ScoreSetService;
+import com.crate.domain.model.UsagePolicy;
 import com.crate.domain.service.SlotPlanner;
+import java.time.Clock;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.springframework.context.annotation.Bean;
@@ -23,14 +27,22 @@ public class ApplicationConfig {
         return new SlotPlanner();
     }
 
+    /** Também atende {@code GetUsageUseCase} (quanto já foi usado hoje). */
     @Bean
-    GenerateCrateUseCase generateCrateUseCase(TrackDiscoveryPort discovery, SetSequencerPort sequencer, SlotPlanner planner) {
-        return new GenerateCrateService(discovery, sequencer, planner);
+    UsageQuota usageQuota(UsageLedgerPort ledger, QuotaProperties quota) {
+        var policy = new UsagePolicy(quota.cratesPerDay(), quota.replacementsPerDay());
+        return new UsageQuota(ledger, policy, Clock.system(quota.zone()));
     }
 
     @Bean
-    ReplaceTrackUseCase replaceTrackUseCase(TrackDiscoveryPort discovery) {
-        return new ReplaceTrackService(discovery);
+    GenerateCrateUseCase generateCrateUseCase(TrackDiscoveryPort discovery, SetSequencerPort sequencer,
+                                              SlotPlanner planner, UsageQuota quota) {
+        return new GenerateCrateService(discovery, sequencer, planner, quota);
+    }
+
+    @Bean
+    ReplaceTrackUseCase replaceTrackUseCase(TrackDiscoveryPort discovery, UsageQuota quota) {
+        return new ReplaceTrackService(discovery, quota);
     }
 
     @Bean

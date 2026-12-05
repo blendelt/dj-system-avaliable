@@ -2,10 +2,12 @@
 
 O DJ descreve a **sensação** que quer passar, desenha a **curva de energia** do set, escolhe vertentes e referências. O **Claude pesquisa na web** (Beatport, Bandcamp, Traxsource, Discogs, tracklists) faixas que combinam com o pedido, e um **motor de set em Python** coloca as faixas na ordem certa: segue a curva de energia, encaixa os tons pela roda Camelot e evita saltos de BPM. No fim sai uma **nota de fluidez**, com a avaliação de cada transição.
 
+Quem usa entra com **GitHub ou Google** e tem uma **cota diária** (por padrão, 3 crates e 20 trocas de faixa). A chave da API do Claude fica só no servidor: ninguém precisa ter chave, e o dono da instalação controla o gasto.
+
 | Camada | Tecnologia | Responsabilidade |
 |---|---|---|
 | `frontend/` | React 19 + TypeScript + Vite | Interface: briefing, curva arrastável, progresso ao vivo, tracklist |
-| `backend/` | Java 21 + Spring Boot 4 (arquitetura hexagonal) | API, regras de negócio, integração com o Claude (SDK oficial) |
+| `backend/` | Java 21 + Spring Boot 4 (arquitetura hexagonal) | API, regras de negócio, login OAuth2, cota diária, integração com o Claude (SDK oficial) |
 | `sequencer/` | Python 3.13 + FastAPI + NumPy/SciPy | Algoritmo de ordenação do set e nota de fluidez |
 
 ```mermaid
@@ -21,13 +23,14 @@ A arquitetura, as decisões e como estender o projeto estão em [docs/architectu
 ## Rodar com Docker (mais simples)
 
 1. Copie `.env.example` para `.env` e cole sua chave da API (https://platform.claude.com → **API Keys**; a busca na web precisa estar liberada na organização).
-2. Rode:
+2. Configure o login (veja [Login](#login)) ou, só para testar na sua máquina, use `CRATE_AUTH_MODE=local`.
+3. Rode:
 
 ```powershell
 docker compose up --build
 ```
 
-3. Abra http://localhost:5173
+4. Abra http://localhost:5173
 
 ## Rodar em desenvolvimento
 
@@ -59,6 +62,27 @@ npm run dev
 
 Sem o motor de set no ar, o crate continua funcionando, só que na ordem sugerida pelo Claude e sem nota de fluidez.
 
+## Login
+
+O login é OAuth2: o Crate nunca vê senha. Só aparecem na tela os provedores com client id configurado.
+
+**GitHub** (o mais rápido de configurar): em https://github.com/settings/developers → **New OAuth App**
+
+| Campo | Valor |
+|---|---|
+| Homepage URL | `http://localhost:5173` |
+| Authorization callback URL | `http://localhost:5173/login/oauth2/code/github` |
+
+Copie o Client ID e gere um Client Secret para `GITHUB_CLIENT_ID` e `GITHUB_CLIENT_SECRET` no `.env`.
+
+**Google** (opcional): em https://console.cloud.google.com/apis/credentials crie um **ID do cliente OAuth** do tipo "Aplicativo da Web", com o URI de redirecionamento `http://localhost:5173/login/oauth2/code/google`, e preencha `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`.
+
+Em produção, troque `http://localhost:5173` pelo endereço público do site nos dois provedores.
+
+**Modo local** (`CRATE_AUTH_MODE=local`): sem login, todo mundo entra como o mesmo usuário. Serve para desenvolver; não publique assim.
+
+**Cota diária:** cada usuário pode gerar `CRATE_CRATES_PER_DAY` crates e fazer `CRATE_REPLACEMENTS_PER_DAY` trocas por dia. Renova à meia-noite (fuso `CRATE_QUOTA_ZONE`). Se o Claude falhar, o uso é devolvido. A contagem fica num banco H2 em `backend/data/` (no Docker, no volume `crate-data`); o SQL é portável para PostgreSQL. Para o gasto total nunca passar de um valor, defina também um limite mensal no Console da Anthropic.
+
 ## Testes
 
 ```powershell
@@ -73,7 +97,7 @@ cd sequencer; .venv\Scripts\pytest
 cd frontend; npm test; npm run typecheck
 ```
 
-- **Backend:** testes do domínio, dos casos de uso (com portas falsas), da leitura da resposta do Claude, um teste de integração da API e testes ArchUnit que **quebram o build** se alguma camada importar o que não deve.
+- **Backend:** testes do domínio, dos casos de uso (com portas falsas), da cota (inclusive a virada do dia e pedidos simultâneos no banco), da leitura da resposta do Claude, testes de integração da API e da segurança (401, CSRF, logout, modo local) e testes ArchUnit que **quebram o build** se alguma camada importar o que não deve.
 - **Motor de set:** regras Camelot, custos, otimizador e API.
 - **Frontend:** regras da curva de energia e checagem de tipos estrita.
 
@@ -82,6 +106,13 @@ cd frontend; npm test; npm run typecheck
 | Variável | Padrão | Efeito |
 |---|---|---|
 | `ANTHROPIC_API_KEY` | (sem padrão) | Obrigatória para gerar crates |
+| `CRATE_AUTH_MODE` | `oauth` | `oauth` (GitHub/Google) ou `local` (sem login, só desenvolvimento) |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | (vazio) | Liga o "Entrar com GitHub" |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | (vazio) | Liga o "Entrar com Google" |
+| `CRATE_CRATES_PER_DAY` | `3` | Crates por usuário por dia (`0` desliga) |
+| `CRATE_REPLACEMENTS_PER_DAY` | `20` | Trocas de faixa por usuário por dia |
+| `CRATE_QUOTA_ZONE` | `America/Sao_Paulo` | Fuso em que o dia da cota vira |
+| `CRATE_DB_URL` | H2 em `./data/crate` | Banco da contagem de uso |
 | `CRATE_MODEL` | `claude-opus-5-5` | Modelo usado |
 | `CRATE_EFFORT` | `medium` | `high` pesquisa mais a fundo, mas demora e custa mais |
 | `CRATE_MAX_SEARCHES` | `10` | Teto de buscas na web por crate |
