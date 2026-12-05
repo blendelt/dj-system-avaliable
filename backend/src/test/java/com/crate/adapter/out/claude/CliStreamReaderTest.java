@@ -3,8 +3,8 @@ package com.crate.adapter.out.claude;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.crate.application.port.out.DiscoveryFailedException;
 import com.crate.application.port.out.DiscoveryFailedException.Reason;
+import com.crate.application.port.out.DiscoveryFailedException;
 import com.crate.application.progress.ProgressEvent;
 import java.util.ArrayList;
 import java.util.List;

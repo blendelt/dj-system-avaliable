@@ -3,11 +3,10 @@ package com.crate.application.service;
 import com.crate.application.port.in.ScoreSetUseCase;
 import com.crate.application.port.out.SequencerUnavailableException;
 import com.crate.application.port.out.SetSequencerPort;
-import com.crate.domain.model.EnergyCurve;
+import com.crate.domain.model.Brief;
 import com.crate.domain.model.FlowReport;
 import com.crate.domain.model.Track;
 import com.crate.domain.service.SlotPlanner;
-import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
 
@@ -23,12 +22,12 @@ public final class ScoreSetService implements ScoreSetUseCase {
     }
 
     @Override
-    public FlowReport score(List<Track> tracks, EnergyCurve curve, Duration setLength) {
+    public FlowReport score(List<Track> tracks, Brief brief) {
         if (tracks.size() < 2) {
             return FlowReport.unavailable();
         }
         try {
-            return sequencer.score(tracks, planner.plan(curve, setLength, tracks.size()));
+            return sequencer.score(tracks, planner.plan(brief.curve(), brief.setLength(), tracks.size(), brief.colorJourney()));
         } catch (SequencerUnavailableException e) {
             return FlowReport.unavailable();
         }

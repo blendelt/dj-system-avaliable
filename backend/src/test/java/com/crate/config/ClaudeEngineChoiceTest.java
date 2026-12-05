@@ -3,8 +3,8 @@ package com.crate.config;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.crate.adapter.out.claude.ClaudeProperties;
 import com.crate.adapter.out.claude.ClaudeProperties.Engine;
+import com.crate.adapter.out.claude.ClaudeProperties;
 import com.crate.config.AuthProperties.Mode;
 import org.junit.jupiter.api.Test;
 

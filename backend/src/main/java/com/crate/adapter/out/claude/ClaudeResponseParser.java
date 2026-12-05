@@ -6,8 +6,11 @@ import com.crate.domain.model.CamelotKey;
 import com.crate.domain.model.DiscoveredSet;
 import com.crate.domain.model.Energy;
 import com.crate.domain.model.Popularity;
+import com.crate.domain.model.Stars;
 import com.crate.domain.model.Track;
+import com.crate.domain.model.TrackColor;
 import java.net.URI;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Optional;
@@ -79,6 +82,8 @@ public final class ClaudeResponseParser {
                     .source(httpsUri(string(n, "fonte")))
                     .verified(n.path("verificada").asBoolean(false))
                     .popularity(popularity(string(n, "popularidade")))
+                    .stars(stars(n.path("estrelas")))
+                    .color(color(string(n, "cor")))
                     .build());
         } catch (InvalidTrackException e) {
             return Optional.empty();
@@ -98,6 +103,45 @@ public final class ClaudeResponseParser {
             return Popularity.RARE;
         }
         return null;
+    }
+
+    /** Aceita 3, "3", "⭐⭐⭐" ou "★★★"; fora de 1–4 vira ausente. */
+    static Stars stars(JsonNode value) {
+        int count;
+        if (value.isNumber()) {
+            count = (int) Math.round(value.asDouble());
+        } else if (value.isValueNode()) {
+            var text = value.asString("").strip();
+            long symbols = text.codePoints().filter(c -> c == 0x2B50 || c == 0x2605).count();
+            if (symbols > 0) {
+                count = (int) symbols;
+            } else {
+                try {
+                    count = Integer.parseInt(text);
+                } catch (NumberFormatException e) {
+                    return null;
+                }
+            }
+        } else {
+            return null;
+        }
+        return count >= Stars.MIN && count <= Stars.MAX ? new Stars(count) : null;
+    }
+
+    /** Aceita os nomes em português ou inglês, com ou sem acento ("água", "Green"); o resto vira ausente. */
+    static TrackColor color(String value) {
+        var normalized = Normalizer.normalize(value, Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT).strip();
+        return switch (normalized) {
+            case "roxo", "roxa", "purple", "violeta" -> TrackColor.PURPLE;
+            case "rosa", "pink" -> TrackColor.PINK;
+            case "laranja", "orange" -> TrackColor.ORANGE;
+            case "vermelho", "vermelha", "red" -> TrackColor.RED;
+            case "aqua", "agua", "turquesa", "ciano", "cyan" -> TrackColor.AQUA;
+            case "verde", "green" -> TrackColor.GREEN;
+            case "azul", "blue" -> TrackColor.BLUE;
+            default -> null;
+        };
     }
 
     private static String string(JsonNode n, String field) {

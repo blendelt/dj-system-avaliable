@@ -1,7 +1,7 @@
 package com.crate.adapter.out.claude;
 
-import com.crate.application.port.out.DiscoveryFailedException;
 import com.crate.application.port.out.DiscoveryFailedException.Reason;
+import com.crate.application.port.out.DiscoveryFailedException;
 import com.crate.application.progress.ProgressListener;
 import java.io.BufferedReader;
 import java.io.IOException;

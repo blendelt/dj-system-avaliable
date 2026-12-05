@@ -4,6 +4,7 @@ import { matchesQuery, tracklistText } from "../domain/tracklist";
 import type { Playlist } from "../domain/types";
 import type { LoadState } from "../hooks/usePlaylists";
 import { TrackRow } from "./TrackRow";
+import { VibeLegend } from "./VibeLegend";
 
 interface Props {
   signedIn: boolean;
@@ -179,6 +180,7 @@ function PlaylistDetail({ playlist, onOpen, onRename, onDelete }: Props & { play
             transition={crate.flow.available ? crate.flow.transitions.find((t) => t.fromPosition === i + 1) : undefined} />
         ))}
       </ol>
+      <VibeLegend />
     </section>
   );
 }

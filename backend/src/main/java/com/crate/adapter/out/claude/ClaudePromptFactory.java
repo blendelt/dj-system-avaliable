@@ -2,10 +2,13 @@ package com.crate.adapter.out.claude;
 
 import com.crate.application.port.in.ReplaceTrackCommand;
 import com.crate.domain.model.Brief;
+import com.crate.domain.model.ColorJourney;
 import com.crate.domain.model.Popularity;
 import com.crate.domain.model.PopularityMix;
 import com.crate.domain.model.Slot;
+import com.crate.domain.model.Stars;
 import com.crate.domain.model.Track;
+import com.crate.domain.model.TrackColor;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -39,7 +42,24 @@ public final class ClaudePromptFactory {
             {"artista":"","titulo":"título exato, com remixer/versão se for o caso","label":"","ano":2025,\
             "bpm":122,"tom":"8A (Camelot) ou vazio","energia":6,"porque":"uma frase: por que casa com o briefing",\
             "transicao":"dica curta de mixagem para a próxima","fonte":"URL https da página onde você confirmou a faixa",\
-            "verificada":true,"popularidade":"conhecida | mediana | rara"}""";
+            "verificada":true,"popularidade":"conhecida | mediana | rara","estrelas":3,\
+            "cor":"roxo | rosa | laranja | vermelho | aqua | verde | azul"}""";
+
+    static final String STARS_AND_COLORS = """
+            Estrelas e cores (classifique TODA faixa; vale a sensação de aceleração e groove, o BPM só ajuda):
+            Estrelas = energia e momento do set:
+            - 1: warmup, lenta ou lenta com groove; abertura;
+            - 2: warmup mais movimentado, com diferença perceptível de energia; início para meio;
+            - 3: pista, dançante, groove intenso e mais acelerada; meio para meio-final;
+            - 4: energia alta, geralmente entre 128 e 140 BPM; meio-final e final.
+            Cor = atmosfera (escolha UMA, a que domina):
+            - roxo: hipnose, fantasia, espaço e sons elementais;
+            - rosa: savana, floresta, África, batuques, animais e safari;
+            - laranja: indústria, ferramentas, máquinas, fábricas e automóveis, com groove para crescer a energia;
+            - vermelho: pedrada, muito groove, impacto, pista fazendo careta;
+            - aqua: emoção, amanhecer, elegância, vitória, esperança, paz e encerramento;
+            - verde: super trunfo, vocal ou sample famoso, nostalgia, melodia e groove intenso para cantar junto;
+            - azul: trevas, apocalipse, guerra, destruição, doidera, palhaços, tensão e suspense.""";
 
     static final String POPULARITY_CRITERIA = """
             Popularidade, com estes critérios:
@@ -61,9 +81,14 @@ public final class ClaudePromptFactory {
 
     public String setPrompt(Brief brief, List<Slot> slots) {
         var slotLines = slots.stream()
-                .map(s -> "slot %d · minuto %s · energia %.1f/10".formatted(
-                        s.position(), minutes(s.startsAt()), s.targetEnergy().value()))
+                .map(s -> String.format(Locale.ROOT, "slot %d · minuto %s · energia %.1f/10 · %s%s",
+                        s.position(), minutes(s.startsAt()), s.targetEnergy().value(),
+                        starsText(s.targetStars()), s.targetColor().map(c -> " · cor " + label(c)).orElse("")))
                 .collect(Collectors.joining("\n"));
+        var journey = brief.colorJourney().isFree()
+                ? "Cores livres: escolha pela sensação do briefing e classifique cada faixa."
+                : "JORNADA DE CORES (obrigatória): " + journeyText(brief.colorJourney())
+                        + ". Cada slot já diz a cor do seu trecho: a faixa daquele slot precisa ter essa atmosfera.";
         return """
                 Encontre exatamente %d faixas para este briefing. Elas serão reordenadas depois por um motor de \
                 mixagem, então cubra a variedade de energia da curva abaixo (uma faixa para cada slot).
@@ -72,43 +97,56 @@ public final class ClaudePromptFactory {
                 CURVA DE ENERGIA:
                 %s
 
+                %s
+
                 MIX DE POPULARIDADE (obrigatório, conte antes de responder): %s
+                %s
+
                 %s
 
                 Regras: no máximo 2 faixas do mesmo artista; não repita as faixas de referência; use as \
                 referências como bússola de som, não como lista fechada; respeite a faixa de BPM; \
-                classifique cada faixa no campo "popularidade".
+                as estrelas de cada faixa devem seguir as do slot; classifique cada faixa nos campos \
+                "popularidade", "estrelas" e "cor".
 
                 Formato da resposta: {"titulo":"nome curto e evocativo para o crate",\
                 "resumo":"1–2 frases sobre o arco do set","faixas":[%s, ...]}"""
-                .formatted(slots.size(), briefText(brief), slotLines,
-                        mixText(brief.popularity(), slots.size()), POPULARITY_CRITERIA, TRACK_FORMAT);
+                .formatted(slots.size(), briefText(brief), slotLines, journey,
+                        mixText(brief.popularity(), slots.size()), POPULARITY_CRITERIA, STARS_AND_COLORS, TRACK_FORMAT);
     }
 
     public String replacementPrompt(ReplaceTrackCommand command) {
-        return """
+        return String.format(Locale.ROOT, """
                 Sugira UMA faixa para substituir um slot de um set, para este briefing:
                 %s
 
                 Energia alvo do slot: %.1f/10
                 Popularidade do slot: %s
+                Estrelas do slot: %s
+                Cor do slot: %s
                 Faixa anterior: %s
                 Faixa seguinte: %s
                 NÃO repita nenhuma destas: %s
 
                 %s
 
-                Formato da resposta: %s"""
-                .formatted(
-                        briefText(command.brief()),
-                        command.targetEnergy().value(),
-                        command.popularity().map(p -> "a substituta precisa ser " + label(p))
-                                .orElse("livre, siga o briefing"),
-                        command.previous().map(ClaudePromptFactory::describe).orElse("nenhuma"),
-                        command.next().map(ClaudePromptFactory::describe).orElse("nenhuma"),
-                        command.exclusions().isEmpty() ? "nenhuma" : String.join("; ", command.exclusions()),
-                        POPULARITY_CRITERIA,
-                        TRACK_FORMAT);
+                %s
+
+                Formato da resposta: %s""",
+                briefText(command.brief()),
+                command.targetEnergy().value(),
+                command.popularity().map(p -> "a substituta precisa ser " + label(p))
+                        .orElse("livre, siga o briefing"),
+                command.stars().map(st -> starsText(st) + " (a substituta precisa ter as mesmas)")
+                        .orElse(starsText(Stars.forEnergy(command.targetEnergy())) + " (pela energia alvo)"),
+                command.color().map(c -> label(c) + " (a substituta precisa ter a mesma atmosfera)")
+                        .orElse("livre, siga o briefing"),
+                command.previous().map(ClaudePromptFactory::describe).orElse("nenhuma"),
+                command.next().map(ClaudePromptFactory::describe).orElse("nenhuma"),
+                command.exclusions().isEmpty() ? "nenhuma" : String.join("; ", command.exclusions()),
+                POPULARITY_CRITERIA,
+                STARS_AND_COLORS,
+                TRACK_FORMAT);
     }
 
     private String briefText(Brief b) {
@@ -146,11 +184,34 @@ public final class ClaudePromptFactory {
         };
     }
 
+    /** Ex.: "rosa → roxo → laranja". */
+    static String journeyText(ColorJourney journey) {
+        return journey.colors().stream().map(ClaudePromptFactory::label).collect(Collectors.joining(" → "));
+    }
+
+    static String starsText(Stars stars) {
+        return stars.value() + (stars.value() == 1 ? " estrela" : " estrelas");
+    }
+
+    static String label(TrackColor color) {
+        return switch (color) {
+            case PURPLE -> "roxo";
+            case PINK -> "rosa";
+            case ORANGE -> "laranja";
+            case RED -> "vermelho";
+            case AQUA -> "aqua";
+            case GREEN -> "verde";
+            case BLUE -> "azul";
+        };
+    }
+
     private static String describe(Track t) {
         return "%s (%s BPM, %s)".formatted(
                 t.displayName(),
                 t.bpm().map(String::valueOf).orElse("?"),
-                t.key().map(Object::toString).orElse("?"));
+                t.key().map(Object::toString).orElse("?"))
+                + t.stars().map(st -> ", " + starsText(st)).orElse("")
+                + t.color().map(c -> ", " + label(c)).orElse("");
     }
 
     private static String joinOr(List<String> values, String fallback) {

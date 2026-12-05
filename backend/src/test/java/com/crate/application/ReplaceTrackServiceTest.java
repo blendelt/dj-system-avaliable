@@ -36,7 +36,7 @@ class ReplaceTrackServiceTest {
 
     private static ReplaceTrackCommand command(List<String> exclusions) {
         return new ReplaceTrackCommand(Fixtures.brief(60), new Energy(6), Optional.empty(), Optional.empty(), exclusions,
-                Optional.empty());
+                Optional.empty(), Optional.empty(), Optional.empty());
     }
 
     @Test

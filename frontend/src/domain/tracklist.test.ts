@@ -4,10 +4,10 @@ import { matchesQuery, tracklistText } from "./tracklist";
 describe("tracklistText", () => {
   it("numera e mostra BPM e tom quando existem", () => {
     const text = tracklistText("Galpão", [
-      { artist: "Âme", title: "Rej", bpm: 122, key: "8A", verified: true },
+      { artist: "Âme", title: "Rej", bpm: 122, key: "8A", verified: true, stars: 2, color: "purple" },
       { artist: "Barac", title: "Grayscale", verified: false },
     ]);
-    expect(text).toBe("Galpão\n01. Âme – Rej [122 BPM · 8A]\n02. Barac – Grayscale");
+    expect(text).toBe("Galpão\n01. Âme – Rej [122 BPM · 8A] ★★ Roxo\n02. Barac – Grayscale");
   });
 });
 

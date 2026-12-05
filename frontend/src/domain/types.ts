@@ -2,6 +2,9 @@
 
 export type Popularity = "known" | "middle" | "rare";
 
+/** Atmosfera da faixa, pelo código de cores do DJ. */
+export type TrackColor = "purple" | "pink" | "orange" | "red" | "aqua" | "green" | "blue";
+
 /** Pesos de faixas conhecidas, medianas e raras (na tela, quantidades que somam o total do set). */
 export interface PopularityMix {
   known: number;
@@ -19,6 +22,8 @@ export interface Brief {
   bpmMax: number;
   popularity: PopularityMix;
   curve: number[];
+  /** Ordem de cores do set; vazia = cores livres. */
+  colorJourney: TrackColor[];
 }
 
 export interface Track {
@@ -34,6 +39,9 @@ export interface Track {
   source?: string | null;
   verified: boolean;
   popularity?: Popularity | null;
+  /** Energia e momento do set, de 1 a 4. */
+  stars?: number | null;
+  color?: TrackColor | null;
 }
 
 export type TransitionQuality = "smooth" | "ok" | "rough";

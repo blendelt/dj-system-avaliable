@@ -22,6 +22,8 @@ public final class Track {
     private final URI source;
     private final boolean verified;
     private final Popularity popularity;
+    private final Stars stars;
+    private final TrackColor color;
 
     private Track(Builder b) {
         if (isBlank(b.artist) || isBlank(b.title)) {
@@ -39,6 +41,8 @@ public final class Track {
         this.source = b.source != null && "https".equalsIgnoreCase(b.source.getScheme()) ? b.source : null;
         this.verified = b.verified && this.source != null;
         this.popularity = b.popularity;
+        this.stars = b.stars;
+        this.color = b.color;
     }
 
     public static Builder builder(String artist, String title) {
@@ -57,6 +61,12 @@ public final class Track {
     /** Página (sempre https) onde a faixa foi confirmada. */
     public Optional<URI> source() { return Optional.ofNullable(source); }
     public Optional<Popularity> popularity() { return Optional.ofNullable(popularity); }
+
+    /** Energia e momento do set (1–4). */
+    public Optional<Stars> stars() { return Optional.ofNullable(stars); }
+
+    /** Atmosfera da faixa. */
+    public Optional<TrackColor> color() { return Optional.ofNullable(color); }
     /** Só é verdadeiro quando existe uma fonte que comprove a faixa. */
     public boolean verified() { return verified; }
 
@@ -68,7 +78,7 @@ public final class Track {
     public Builder toBuilder() {
         return new Builder(artist, title).label(label).releaseYear(releaseYear).bpm(bpm).key(key).energy(energy)
                 .rationale(rationale).transitionTip(transitionTip).source(source).verified(verified)
-                .popularity(popularity);
+                .popularity(popularity).stars(stars).color(color);
     }
 
     private static boolean isBlank(String s) { return s == null || s.isBlank(); }
@@ -90,6 +100,8 @@ public final class Track {
         private URI source;
         private boolean verified;
         private Popularity popularity;
+        private Stars stars;
+        private TrackColor color;
 
         private Builder(String artist, String title) {
             this.artist = artist;
@@ -106,6 +118,8 @@ public final class Track {
         public Builder source(URI v) { this.source = v; return this; }
         public Builder verified(boolean v) { this.verified = v; return this; }
         public Builder popularity(Popularity v) { this.popularity = v; return this; }
+        public Builder stars(Stars v) { this.stars = v; return this; }
+        public Builder color(TrackColor v) { this.color = v; return this; }
         public Track build() { return new Track(this); }
     }
 }

@@ -12,6 +12,7 @@ import com.crate.domain.model.FlowReport;
 import com.crate.domain.model.SequencedSet;
 import com.crate.domain.model.Slot;
 import com.crate.domain.model.Track;
+import com.crate.domain.model.TrackColor;
 import com.crate.domain.model.TransitionQuality;
 import com.crate.domain.model.TransitionReport;
 import java.util.HashSet;
@@ -59,9 +60,17 @@ public final class HttpSetSequencerAdapter implements SetSequencerPort {
         var features = tracks.stream().map(t -> new TrackFeatures(
                 t.energy().map(Energy::value).orElse(null),
                 t.bpm().orElse(null),
-                t.key().map(CamelotKey::notation).orElse(null))).toList();
+                t.key().map(CamelotKey::notation).orElse(null),
+                t.color().map(HttpSetSequencerAdapter::colorName).orElse(null))).toList();
         var targets = slots.stream().map(s -> s.targetEnergy().value()).toList();
-        return new SetRequest(features, targets);
+        var colors = slots.stream().anyMatch(s -> s.targetColor().isPresent())
+                ? slots.stream().map(s -> s.targetColor().map(HttpSetSequencerAdapter::colorName).orElse(null)).toList()
+                : null;
+        return new SetRequest(features, targets, colors);
+    }
+
+    private static String colorName(TrackColor color) {
+        return color.name().toLowerCase(Locale.ROOT);
     }
 
     private static boolean isPermutation(List<Integer> order, int size) {

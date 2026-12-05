@@ -10,6 +10,7 @@ import com.crate.application.progress.ProgressEvent;
 import com.crate.domain.model.BpmRange;
 import com.crate.domain.model.Brief;
 import com.crate.domain.model.CamelotKey;
+import com.crate.domain.model.ColorJourney;
 import com.crate.domain.model.Crate;
 import com.crate.domain.model.Energy;
 import com.crate.domain.model.EnergyCurve;
@@ -17,7 +18,9 @@ import com.crate.domain.model.FlowReport;
 import com.crate.domain.model.Playlist;
 import com.crate.domain.model.Popularity;
 import com.crate.domain.model.PopularityMix;
+import com.crate.domain.model.Stars;
 import com.crate.domain.model.Track;
+import com.crate.domain.model.TrackColor;
 import com.crate.domain.model.TransitionQuality;
 import com.crate.domain.model.TransitionReport;
 import java.net.URI;
@@ -32,11 +35,36 @@ final class WebMapper {
     Brief toBrief(BriefRequest r) {
         return new Brief(r.mood(), r.genres(), r.referenceArtists(), r.referenceTracks(),
                 Duration.ofMinutes(r.durationMinutes()), new BpmRange(r.bpmMin(), r.bpmMax()),
-                toMix(r.popularity()), new EnergyCurve(r.curve()));
+                toMix(r.popularity()), new EnergyCurve(r.curve()), toJourney(r.colorJourney()));
     }
 
     private static PopularityMix toMix(BriefRequest.PopularityMixDto d) {
         return d == null ? null : new PopularityMix(d.known(), d.middle(), d.rare());
+    }
+
+    private static ColorJourney toJourney(List<String> colors) {
+        return colors == null ? ColorJourney.FREE
+                : new ColorJourney(colors.stream().map(c -> TrackColor.valueOf(c.toUpperCase(Locale.ROOT))).toList());
+    }
+
+    /** "purple" → PURPLE; vazio ou desconhecido → ausente. */
+    Optional<TrackColor> toColor(String value) {
+        if (value == null || value.isBlank()) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(TrackColor.valueOf(value.strip().toUpperCase(Locale.ROOT)));
+        } catch (IllegalArgumentException unknown) {
+            return Optional.empty();
+        }
+    }
+
+    Optional<Stars> toStars(Integer value) {
+        return value == null || value < Stars.MIN || value > Stars.MAX ? Optional.empty() : Optional.of(new Stars(value));
+    }
+
+    private static String name(Enum<?> value) {
+        return value.name().toLowerCase(Locale.ROOT);
     }
 
     /** "known" → KNOWN; vazio ou desconhecido → ausente. */
@@ -63,13 +91,16 @@ final class WebMapper {
                 .source(toUri(d.source()))
                 .verified(d.verified())
                 .popularity(toPopularity(d.popularity()).orElse(null))
+                .stars(toStars(d.stars()).orElse(null))
+                .color(toColor(d.color()).orElse(null))
                 .build();
     }
 
     BriefRequest toDto(Brief b) {
         var mix = new BriefRequest.PopularityMixDto(b.popularity().known(), b.popularity().middle(), b.popularity().rare());
         return new BriefRequest(b.mood(), b.genres(), b.referenceArtists(), b.referenceTracks(),
-                (int) b.setLength().toMinutes(), b.bpmRange().min(), b.bpmRange().max(), mix, b.curve().points());
+                (int) b.setLength().toMinutes(), b.bpmRange().min(), b.bpmRange().max(), mix, b.curve().points(),
+                b.colorJourney().colors().stream().map(WebMapper::name).toList());
     }
 
     Crate toCrate(CrateDto d) {
@@ -97,7 +128,8 @@ final class WebMapper {
                 t.bpm().orElse(null), t.key().map(CamelotKey::notation).orElse(null),
                 t.energy().map(Energy::value).orElse(null), t.rationale().orElse(null),
                 t.transitionTip().orElse(null), t.source().map(URI::toString).orElse(null), t.verified(),
-                t.popularity().map(p -> p.name().toLowerCase(Locale.ROOT)).orElse(null));
+                t.popularity().map(WebMapper::name).orElse(null),
+                t.stars().map(Stars::value).orElse(null), t.color().map(WebMapper::name).orElse(null));
     }
 
     CrateDto toDto(Crate c) {

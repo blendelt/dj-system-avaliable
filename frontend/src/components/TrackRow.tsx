@@ -1,6 +1,8 @@
 import { formatClock } from "../domain/energy";
 import { TIER_LABELS } from "../domain/popularity";
 import type { Track, Transition } from "../domain/types";
+import { COLORS } from "../domain/colors";
+import { StarRating } from "./StarRating";
 
 interface Props {
   track: Track;
@@ -29,7 +31,13 @@ export function TrackRow({ track, index, startsAt, transition, disabled, replaci
         <div className="tt">
           {track.artist} <span>–</span> {track.title}{" "}
           {track.verified ? <span className="ok">verificada na web</span> : <span className="warn">não confirmada</span>}{" "}
-          {track.popularity && <span className={`tag-pop pop-${track.popularity}`}>{TIER_LABELS[track.popularity].singular}</span>}
+          {track.popularity && <span className={`tag-pop pop-${track.popularity}`}>{TIER_LABELS[track.popularity].singular}</span>}{" "}
+          {track.color && (
+            <span className="tag-color" style={{ ["--c" as string]: COLORS[track.color].hex }} title={COLORS[track.color].mood}>
+              {COLORS[track.color].label}
+            </span>
+          )}{" "}
+          {track.stars != null && <StarRating stars={track.stars} />}
         </div>
         <div className="meta">
           {track.label && <span>{track.label}{track.releaseYear ? ` · ${track.releaseYear}` : ""}</span>}

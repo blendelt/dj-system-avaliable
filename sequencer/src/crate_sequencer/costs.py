@@ -7,6 +7,7 @@ from .camelot import CamelotKey
 UNKNOWN_HARMONIC = 0.5
 UNKNOWN_BPM = 0.3
 UNKNOWN_ENERGY = 0.3
+UNKNOWN_COLOR = 0.4
 COMFORTABLE_PITCH = 0.06  # até ~6% de ajuste de pitch soa natural
 ENERGY_TOLERANCE = 4.0
 
@@ -32,6 +33,15 @@ def bpm_cost(a: float | None, b: float | None) -> float:
         return UNKNOWN_BPM
     relative = abs(a - b) / min(a, b)
     return min(relative / COMFORTABLE_PITCH, 1.0)
+
+
+def color_cost(color: str | None, target: str | None) -> float:
+    """Faixa fora da cor pedida para o trecho custa caro; sem jornada (target None), não custa nada."""
+    if target is None:
+        return 0.0
+    if color is None:
+        return UNKNOWN_COLOR
+    return 0.0 if color == target else 1.0
 
 
 def energy_cost(energy: float | None, target: float) -> float:

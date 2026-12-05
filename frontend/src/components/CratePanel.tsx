@@ -5,6 +5,7 @@ import { tracklistText } from "../domain/tracklist";
 import type { StoredCrate } from "../domain/types";
 import type { Activity } from "../hooks/useCrateSession";
 import { TrackRow } from "./TrackRow";
+import { VibeLegend } from "./VibeLegend";
 
 interface Props {
   crate: StoredCrate;
@@ -78,6 +79,7 @@ export function CratePanel({ crate, activity, onReplace, onRemove, onSave, linke
             onReplace={() => onReplace(i)} onRemove={() => onRemove(i)} />
         ))}
       </ol>
+      <VibeLegend />
       <p className="note">
         O Claude pesquisou na web e marcou o que conseguiu confirmar; o motor de set ordenou pela curva, pelos tons e pelo BPM.
         Ouça antes de comprar: BPM e tom podem variar entre lojas.

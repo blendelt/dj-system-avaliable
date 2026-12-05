@@ -82,15 +82,23 @@ export function matchingPreset(counts: PopularityMix, trackCount: number): strin
   return null;
 }
 
-type LegacyBrief = Omit<Brief, "popularity"> & { popularity?: PopularityMix; discovery?: string };
+type LegacyBrief = Omit<Brief, "popularity" | "colorJourney"> & {
+  popularity?: PopularityMix;
+  discovery?: string;
+  colorJourney?: Brief["colorJourney"];
+};
 
-/** Briefings salvos antes do mix tinham "discovery"; converte para a mistura equivalente. */
-export function withPopularity(brief: LegacyBrief): Brief {
-  if (brief.popularity) return brief as Brief;
+/**
+ * Completa briefings salvos por versões antigas: "discovery" vira a mistura equivalente
+ * e a jornada de cores, que não existia, fica livre.
+ */
+export function normalizeBrief(brief: LegacyBrief): Brief {
+  const colorJourney = brief.colorJourney ?? [];
+  if (brief.popularity) return { ...(brief as Brief), colorJourney };
   const { discovery, ...rest } = brief;
   const popularity =
     discovery === "KNOWN" ? POPULARITY_PRESETS["Seguro pra pista"]!
       : discovery === "UNDERGROUND" ? POPULARITY_PRESETS.Digger!
         : BALANCED_MIX;
-  return { ...rest, popularity: { ...popularity } };
+  return { ...rest, popularity: { ...popularity }, colorJourney };
 }

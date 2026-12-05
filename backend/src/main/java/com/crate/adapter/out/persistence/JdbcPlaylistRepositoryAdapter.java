@@ -8,6 +8,7 @@ import com.crate.application.port.out.PlaylistRepositoryPort;
 import com.crate.domain.model.BpmRange;
 import com.crate.domain.model.Brief;
 import com.crate.domain.model.CamelotKey;
+import com.crate.domain.model.ColorJourney;
 import com.crate.domain.model.Crate;
 import com.crate.domain.model.Energy;
 import com.crate.domain.model.EnergyCurve;
@@ -16,7 +17,9 @@ import com.crate.domain.model.Playlist;
 import com.crate.domain.model.PlaylistId;
 import com.crate.domain.model.Popularity;
 import com.crate.domain.model.PopularityMix;
+import com.crate.domain.model.Stars;
 import com.crate.domain.model.Track;
+import com.crate.domain.model.TrackColor;
 import com.crate.domain.model.TransitionQuality;
 import com.crate.domain.model.TransitionReport;
 import com.crate.domain.model.UserId;
@@ -123,13 +126,15 @@ public final class JdbcPlaylistRepositoryAdapter implements PlaylistRepositoryPo
         var b = p.brief();
         var brief = new BriefDoc(b.mood(), b.genres(), b.referenceArtists(), b.referenceTracks(),
                 (int) b.setLength().toMinutes(), b.bpmRange().min(), b.bpmRange().max(),
-                b.popularity().known(), b.popularity().middle(), b.popularity().rare(), b.curve().points());
+                b.popularity().known(), b.popularity().middle(), b.popularity().rare(), b.curve().points(),
+                b.colorJourney().colors().stream().map(Enum::name).toList());
         var c = p.crate();
         var tracks = c.tracks().stream().map(t -> new TrackDoc(t.artist(), t.title(), t.label().orElse(null),
                 t.releaseYear().orElse(null), t.bpm().orElse(null), t.key().map(CamelotKey::notation).orElse(null),
                 t.energy().map(Energy::value).orElse(null), t.rationale().orElse(null), t.transitionTip().orElse(null),
                 t.source().map(URI::toString).orElse(null), t.verified(),
-                t.popularity().map(Enum::name).orElse(null))).toList();
+                t.popularity().map(Enum::name).orElse(null), t.stars().map(Stars::value).orElse(null),
+                t.color().map(Enum::name).orElse(null))).toList();
         var flow = new FlowDoc(c.flow().available(), c.flow().score(), c.flow().transitions().stream()
                 .map(t -> new TransitionDoc(t.fromPosition(), t.toPosition(), t.harmonicCost(), t.bpmCost(),
                         t.energyCost(), t.quality().name())).toList());
@@ -141,7 +146,9 @@ public final class JdbcPlaylistRepositoryAdapter implements PlaylistRepositoryPo
     private static Brief toBrief(BriefDoc d) {
         return new Brief(d.mood(), d.genres(), d.referenceArtists(), d.referenceTracks(),
                 Duration.ofMinutes(d.durationMinutes()), new BpmRange(d.bpmMin(), d.bpmMax()),
-                new PopularityMix(d.known(), d.middle(), d.rare()), new EnergyCurve(d.curve()));
+                new PopularityMix(d.known(), d.middle(), d.rare()), new EnergyCurve(d.curve()),
+                d.colorJourney() == null ? ColorJourney.FREE
+                        : new ColorJourney(d.colorJourney().stream().map(TrackColor::valueOf).toList()));
     }
 
     private static Track toTrack(TrackDoc d) {
@@ -156,6 +163,8 @@ public final class JdbcPlaylistRepositoryAdapter implements PlaylistRepositoryPo
                 .source(d.source() == null ? null : URI.create(d.source()))
                 .verified(d.verified())
                 .popularity(d.popularity() == null ? null : Popularity.valueOf(d.popularity().toUpperCase(Locale.ROOT)))
+                .stars(d.stars() == null ? null : new Stars(d.stars()))
+                .color(d.color() == null ? null : TrackColor.valueOf(d.color()))
                 .build();
     }
 

@@ -37,3 +37,20 @@ def test_score_keeps_order():
 def test_rejects_mismatched_targets():
     body = {"tracks": [{"energy": 3}], "targetEnergies": [3, 9]}
     assert client.post("/v1/sequence", json=body).status_code == 422
+
+
+def test_sequence_follows_target_colors():
+    body = {
+        "tracks": [{"energy": 6, "color": "red"}, {"energy": 6, "color": "pink"}],
+        "targetEnergies": [6, 6],
+        "targetColors": ["pink", "red"],
+    }
+    data = client.post("/v1/sequence", json=body).json()
+    assert data["order"] == [1, 0]
+
+
+def test_rejects_unknown_color_and_mismatched_color_targets():
+    unknown = {"tracks": [{"energy": 6, "color": "gold"}], "targetEnergies": [6]}
+    assert client.post("/v1/sequence", json=unknown).status_code == 422
+    mismatched = {"tracks": [{"energy": 6}], "targetEnergies": [6], "targetColors": ["pink", "red"]}
+    assert client.post("/v1/sequence", json=mismatched).status_code == 422
