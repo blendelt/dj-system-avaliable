@@ -4,9 +4,9 @@ import com.crate.application.quota.UsageQuota;
 import com.crate.domain.model.BpmRange;
 import com.crate.domain.model.Brief;
 import com.crate.domain.model.CamelotKey;
-import com.crate.domain.model.DiscoveryLevel;
 import com.crate.domain.model.Energy;
 import com.crate.domain.model.EnergyCurve;
+import com.crate.domain.model.PopularityMix;
 import com.crate.domain.model.Track;
 import com.crate.domain.model.UsagePolicy;
 import com.crate.domain.model.UserId;
@@ -22,7 +22,7 @@ public final class Fixtures {
 
     public static Brief brief(int minutes) {
         return new Brief("pôr do sol, nostálgico", List.of("Melodic House"), List.of("Âme"), List.of(),
-                Duration.ofMinutes(minutes), new BpmRange(118, 124), DiscoveryLevel.BALANCED,
+                Duration.ofMinutes(minutes), new BpmRange(118, 124), new PopularityMix(10, 30, 60),
                 new EnergyCurve(List.of(3.0, 5.0, 8.0)));
     }
 

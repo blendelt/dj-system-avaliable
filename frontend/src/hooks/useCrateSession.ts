@@ -80,6 +80,7 @@ export function useCrateSession(brief: Brief, onUsage: () => void = () => {}) {
             previous: tracks[index - 1] ?? null,
             next: tracks[index + 1] ?? null,
             exclusions: tracks.map(displayName),
+            popularity: current.popularity ?? null,
           },
           (event) => setStatus(event.type === "searching" ? `Slot ${index + 1}: buscou “${event.query}”` : statusText(event)),
           controller.current.signal,

@@ -1,6 +1,6 @@
 # Crate: digging de música para DJs
 
-O DJ descreve a **sensação** que quer passar, desenha a **curva de energia** do set, escolhe vertentes e referências. O **Claude pesquisa na web** (Beatport, Bandcamp, Traxsource, Discogs, tracklists) faixas que combinam com o pedido, e um **motor de set em Python** coloca as faixas na ordem certa: segue a curva de energia, encaixa os tons pela roda Camelot e evita saltos de BPM. No fim sai uma **nota de fluidez**, com a avaliação de cada transição.
+O DJ descreve a **sensação** que quer passar, desenha a **curva de energia** do set, escolhe vertentes e referências e define o **mix de popularidade** (quantas faixas conhecidas, medianas e raras). O **Claude pesquisa na web** (Beatport, Bandcamp, Traxsource, Discogs, tracklists) faixas que combinam com o pedido, e um **motor de set em Python** coloca as faixas na ordem certa: segue a curva de energia, encaixa os tons pela roda Camelot e evita saltos de BPM. No fim sai uma **nota de fluidez**, com a avaliação de cada transição.
 
 Quem usa entra com **GitHub ou Google** e tem uma **cota diária** (por padrão, 3 crates e 20 trocas de faixa). A chave da API do Claude fica só no servidor: ninguém precisa ter chave, e o dono da instalação controla o gasto.
 

@@ -13,10 +13,13 @@ import com.crate.domain.model.Crate;
 import com.crate.domain.model.Energy;
 import com.crate.domain.model.EnergyCurve;
 import com.crate.domain.model.FlowReport;
+import com.crate.domain.model.Popularity;
+import com.crate.domain.model.PopularityMix;
 import com.crate.domain.model.Track;
 import java.net.URI;
 import java.time.Duration;
 import java.util.Locale;
+import java.util.Optional;
 
 /** Converte entre o contrato HTTP e o domínio. Nenhuma regra de negócio aqui. */
 final class WebMapper {
@@ -24,7 +27,23 @@ final class WebMapper {
     Brief toBrief(BriefRequest r) {
         return new Brief(r.mood(), r.genres(), r.referenceArtists(), r.referenceTracks(),
                 Duration.ofMinutes(r.durationMinutes()), new BpmRange(r.bpmMin(), r.bpmMax()),
-                r.discovery(), new EnergyCurve(r.curve()));
+                toMix(r.popularity()), new EnergyCurve(r.curve()));
+    }
+
+    private static PopularityMix toMix(BriefRequest.PopularityMixDto d) {
+        return d == null ? null : new PopularityMix(d.known(), d.middle(), d.rare());
+    }
+
+    /** "known" → KNOWN; vazio ou desconhecido → ausente. */
+    Optional<Popularity> toPopularity(String value) {
+        if (value == null || value.isBlank()) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(Popularity.valueOf(value.strip().toUpperCase(Locale.ROOT)));
+        } catch (IllegalArgumentException unknown) {
+            return Optional.empty();
+        }
     }
 
     Track toTrack(TrackDto d) {
@@ -38,6 +57,7 @@ final class WebMapper {
                 .transitionTip(d.transitionTip())
                 .source(toUri(d.source()))
                 .verified(d.verified())
+                .popularity(toPopularity(d.popularity()).orElse(null))
                 .build();
     }
 
@@ -45,7 +65,8 @@ final class WebMapper {
         return new TrackDto(t.artist(), t.title(), t.label().orElse(null), t.releaseYear().orElse(null),
                 t.bpm().orElse(null), t.key().map(CamelotKey::notation).orElse(null),
                 t.energy().map(Energy::value).orElse(null), t.rationale().orElse(null),
-                t.transitionTip().orElse(null), t.source().map(URI::toString).orElse(null), t.verified());
+                t.transitionTip().orElse(null), t.source().map(URI::toString).orElse(null), t.verified(),
+                t.popularity().map(p -> p.name().toLowerCase(Locale.ROOT)).orElse(null));
     }
 
     CrateDto toDto(Crate c) {

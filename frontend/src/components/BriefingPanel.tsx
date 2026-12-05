@@ -1,15 +1,14 @@
 import { GENRES } from "../domain/catalog";
-import type { Brief, DiscoveryLevel } from "../domain/types";
+import type { Brief } from "../domain/types";
+import { PopularityMixField } from "./PopularityMixField";
 import { TagInput } from "./TagInput";
-
-const LEVELS: DiscoveryLevel[] = ["KNOWN", "BALANCED", "UNDERGROUND"];
 
 interface Props {
   brief: Brief;
   onChange: (brief: Brief) => void;
 }
 
-/** Sensação, vertentes, referências e nível de descoberta. */
+/** Sensação, vertentes, referências e mix de popularidade. */
 export function BriefingPanel({ brief, onChange }: Props) {
   const set = <K extends keyof Brief>(key: K, value: Brief[K]) => onChange({ ...brief, [key]: value });
   const toggleGenre = (genre: string) =>
@@ -46,14 +45,8 @@ export function BriefingPanel({ brief, onChange }: Props) {
         placeholder="Ex.: Tale Of Us – Nova" values={brief.referenceTracks}
         onChange={(v) => set("referenceTracks", v)} />
 
-      <div className="field" style={{ margin: 0 }}>
-        <label htmlFor="discovery">Nível de descoberta</label>
-        <input id="discovery" type="range" min={0} max={2} step={1} value={LEVELS.indexOf(brief.discovery)}
-          onChange={(e) => set("discovery", LEVELS[Number(e.target.value)] ?? "BALANCED")} />
-        <div className="disc">
-          <span>Conhecidas</span><span>Equilibrado</span><span>Underground fundo</span>
-        </div>
-      </div>
+      <PopularityMixField mix={brief.popularity} durationMinutes={brief.durationMinutes}
+        onChange={(popularity) => set("popularity", popularity)} />
     </div>
   );
 }

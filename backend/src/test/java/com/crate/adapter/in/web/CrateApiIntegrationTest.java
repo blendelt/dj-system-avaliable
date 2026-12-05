@@ -32,7 +32,7 @@ class CrateApiIntegrationTest {
 
     static final String BRIEF = """
             {"mood":"galpão às 4h","genres":["Techno"],"referenceArtists":[],"referenceTracks":[],
-             "durationMinutes":60,"bpmMin":128,"bpmMax":134,"discovery":"UNDERGROUND","curve":[5,8,9]}""";
+             "durationMinutes":60,"bpmMin":128,"bpmMax":134,"popularity":{"known":10,"middle":30,"rare":60},"curve":[5,8,9]}""";
 
     @Autowired
     MockMvc mvc;

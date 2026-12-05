@@ -5,7 +5,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
 
-/** O pedido do DJ: sensação, vertentes, referências, tempo e curva de energia. */
+/** O pedido do DJ: sensação, vertentes, referências, tempo, mix de popularidade e curva de energia. */
 public record Brief(
         String mood,
         List<String> genres,
@@ -13,7 +13,7 @@ public record Brief(
         List<String> referenceTracks,
         Duration setLength,
         BpmRange bpmRange,
-        DiscoveryLevel discovery,
+        PopularityMix popularity,
         EnergyCurve curve) {
 
     public static final int MAX_MOOD_LENGTH = 2000;
@@ -34,7 +34,7 @@ public record Brief(
             throw new InvalidBriefException("O set precisa ter entre 15 e 360 minutos");
         }
         Objects.requireNonNull(bpmRange, "bpmRange");
-        discovery = discovery == null ? DiscoveryLevel.BALANCED : discovery;
+        popularity = popularity == null ? PopularityMix.BALANCED : popularity;
         Objects.requireNonNull(curve, "curve");
     }
 

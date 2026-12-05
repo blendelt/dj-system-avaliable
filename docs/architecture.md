@@ -32,7 +32,7 @@ sequenceDiagram
 com.crate
 ├── domain/                 regras puras, Java sem framework
 │   ├── model/              Brief, Track, CamelotKey, EnergyCurve, BpmRange, Slot, Crate, FlowReport,
-│   │                       UserId, UsagePolicy, Allowance…
+│   │                       PopularityMix, Popularity, UserId, UsagePolicy, Allowance…
 │   ├── service/            SlotPlanner
 │   └── exception/          DomainException, InvalidBriefException, InvalidTrackException
 ├── application/            casos de uso, sem framework
@@ -81,6 +81,7 @@ Ou seja: a arquitetura não depende de disciplina, ela é verificada a cada `mvn
 | Sessão em cookie HttpOnly + CSRF no modo SPA | O frontend é servido na mesma origem (Vite/nginx fazem proxy), então não há token em `localStorage` para roubar via XSS. |
 | Cota reservada antes e devolvida só se a descoberta falhar | Erro do provedor não é culpa do usuário; já quem fecha a aba no meio gastou tokens e não recebe de volta (evita abuso). |
 | Incremento atômico (`UPDATE ... WHERE used < limite`) | Dois pedidos ao mesmo tempo nunca passam da cota, sem lock na aplicação. Testado com 40 pedidos simultâneos. |
+| Mix de popularidade em quantidades, não em "nível" | O DJ diz quantas faixas conhecidas, medianas e raras quer; `PopularityMix.distribute` (maior resto) fecha exatamente no total de faixas, e o frontend usa a mesma regra para mostrar os números. O prompt traz os critérios de cada tipo e cada faixa volta etiquetada, então dá para conferir. |
 | `UserId` = `provedor:id`, sem nome nem e-mail no banco | Guarda só o necessário para contar uso. Nome e foto vêm da sessão. |
 
 ## Motor de set (Python)

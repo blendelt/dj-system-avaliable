@@ -5,9 +5,11 @@ import com.crate.domain.exception.InvalidTrackException;
 import com.crate.domain.model.CamelotKey;
 import com.crate.domain.model.DiscoveredSet;
 import com.crate.domain.model.Energy;
+import com.crate.domain.model.Popularity;
 import com.crate.domain.model.Track;
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.Locale;
 import java.util.Optional;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
@@ -76,10 +78,26 @@ public final class ClaudeResponseParser {
                     .transitionTip(string(n, "transicao"))
                     .source(httpsUri(string(n, "fonte")))
                     .verified(n.path("verificada").asBoolean(false))
+                    .popularity(popularity(string(n, "popularidade")))
                     .build());
         } catch (InvalidTrackException e) {
             return Optional.empty();
         }
+    }
+
+    /** Aceita "conhecida", "Mediana", "rara" (e os equivalentes em inglês); o resto vira ausente. */
+    static Popularity popularity(String value) {
+        var normalized = value.toLowerCase(Locale.ROOT).strip();
+        if (normalized.startsWith("conhecid") || normalized.startsWith("known") || normalized.startsWith("popular")) {
+            return Popularity.KNOWN;
+        }
+        if (normalized.startsWith("median") || normalized.startsWith("middle") || normalized.startsWith("mid")) {
+            return Popularity.MIDDLE;
+        }
+        if (normalized.startsWith("rar") || normalized.startsWith("underground")) {
+            return Popularity.RARE;
+        }
+        return null;
     }
 
     private static String string(JsonNode n, String field) {
