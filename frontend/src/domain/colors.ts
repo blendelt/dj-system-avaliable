@@ -11,11 +11,11 @@ export const COLORS: Record<TrackColor, { label: string; hex: string; mood: stri
   blue: { label: "Azul", hex: "#4f8cff", mood: "Trevas, apocalipse, guerra, doidera, tensão e suspense" },
 };
 
-export const COLOR_ORDER: TrackColor[] = ["pink", "purple", "orange", "green", "red", "aqua", "blue"];
+/** Ordem só de exibição (paleta e legenda), a mesma das definições: não sugere sequência para o set. */
+export const COLOR_ORDER: TrackColor[] = ["purple", "pink", "orange", "red", "aqua", "green", "blue"];
 
-/** Jornadas prontas; "Crescente" é a ordem que o DJ costuma usar. */
+/** Jornadas prontas, só como atalho; a jornada é sempre escolha do DJ. */
 export const JOURNEY_PRESETS: Record<string, TrackColor[]> = {
-  Crescente: ["pink", "purple", "orange", "green", "red", "aqua"],
   "Hipnose ao pico": ["purple", "orange", "red"],
   "Trevas e catarse": ["purple", "blue", "red", "aqua"],
 };
