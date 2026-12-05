@@ -1,5 +1,8 @@
 package com.crate.config;
 
+import com.crate.application.playlist.PlaylistService;
+import com.crate.application.port.in.ManagePlaylistsUseCase;
+import com.crate.application.port.out.PlaylistRepositoryPort;
 import com.crate.application.port.in.GenerateCrateUseCase;
 import com.crate.application.port.in.ReplaceTrackUseCase;
 import com.crate.application.port.in.ScoreSetUseCase;
@@ -48,6 +51,11 @@ public class ApplicationConfig {
     @Bean
     ScoreSetUseCase scoreSetUseCase(SetSequencerPort sequencer, SlotPlanner planner) {
         return new ScoreSetService(sequencer, planner);
+    }
+
+    @Bean
+    ManagePlaylistsUseCase managePlaylistsUseCase(PlaylistRepositoryPort playlists) {
+        return new PlaylistService(playlists, Clock.systemUTC());
     }
 
     /** Uma thread virtual por pesquisa: elas passam a maior parte do tempo esperando a rede. */

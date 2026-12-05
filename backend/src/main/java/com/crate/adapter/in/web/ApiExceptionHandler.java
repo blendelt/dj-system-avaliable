@@ -1,5 +1,7 @@
 package com.crate.adapter.in.web;
 
+import com.crate.application.playlist.PlaylistLimitReachedException;
+import com.crate.application.playlist.PlaylistNotFoundException;
 import com.crate.adapter.in.web.auth.NotSignedInException;
 import com.crate.domain.exception.DomainException;
 import org.springframework.http.HttpStatus;
@@ -14,7 +16,22 @@ public class ApiExceptionHandler {
     @ExceptionHandler(DomainException.class)
     public ProblemDetail onDomainError(DomainException e) {
         var problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
-        problem.setTitle("Briefing inválido");
+        problem.setTitle("Dados inválidos");
+        return problem;
+    }
+
+    @ExceptionHandler(PlaylistNotFoundException.class)
+    public ProblemDetail onPlaylistNotFound(PlaylistNotFoundException e) {
+        var problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+        problem.setTitle("Playlist não encontrada");
+        return problem;
+    }
+
+    @ExceptionHandler(PlaylistLimitReachedException.class)
+    public ProblemDetail onPlaylistLimit(PlaylistLimitReachedException e) {
+        var problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "Você já tem " + e.limit() + " playlists salvas. Apague alguma para guardar outra.");
+        problem.setTitle("Limite de playlists");
         return problem;
     }
 

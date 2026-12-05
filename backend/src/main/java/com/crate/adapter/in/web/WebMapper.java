@@ -3,6 +3,7 @@ package com.crate.adapter.in.web;
 import com.crate.adapter.in.web.dto.BriefRequest;
 import com.crate.adapter.in.web.dto.CrateDto;
 import com.crate.adapter.in.web.dto.FlowDto;
+import com.crate.adapter.in.web.dto.PlaylistDto;
 import com.crate.adapter.in.web.dto.ProgressDto;
 import com.crate.adapter.in.web.dto.TrackDto;
 import com.crate.application.progress.ProgressEvent;
@@ -13,11 +14,15 @@ import com.crate.domain.model.Crate;
 import com.crate.domain.model.Energy;
 import com.crate.domain.model.EnergyCurve;
 import com.crate.domain.model.FlowReport;
+import com.crate.domain.model.Playlist;
 import com.crate.domain.model.Popularity;
 import com.crate.domain.model.PopularityMix;
 import com.crate.domain.model.Track;
+import com.crate.domain.model.TransitionQuality;
+import com.crate.domain.model.TransitionReport;
 import java.net.URI;
 import java.time.Duration;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -59,6 +64,32 @@ final class WebMapper {
                 .verified(d.verified())
                 .popularity(toPopularity(d.popularity()).orElse(null))
                 .build();
+    }
+
+    BriefRequest toDto(Brief b) {
+        var mix = new BriefRequest.PopularityMixDto(b.popularity().known(), b.popularity().middle(), b.popularity().rare());
+        return new BriefRequest(b.mood(), b.genres(), b.referenceArtists(), b.referenceTracks(),
+                (int) b.setLength().toMinutes(), b.bpmRange().min(), b.bpmRange().max(), mix, b.curve().points());
+    }
+
+    Crate toCrate(CrateDto d) {
+        return new Crate(d.title(), d.summary(), d.tracks().stream().map(this::toTrack).toList(), toFlow(d.flow()));
+    }
+
+    FlowReport toFlow(FlowDto d) {
+        if (d == null || !d.available()) {
+            return FlowReport.unavailable();
+        }
+        var transitions = d.transitions() == null ? List.<TransitionReport>of() : d.transitions().stream()
+                .map(t -> new TransitionReport(t.fromPosition(), t.toPosition(), t.harmonicCost(), t.bpmCost(),
+                        t.energyCost(), TransitionQuality.valueOf(t.quality().toUpperCase(Locale.ROOT))))
+                .toList();
+        return FlowReport.of(d.score(), transitions);
+    }
+
+    PlaylistDto toDto(Playlist p) {
+        return new PlaylistDto(p.id().toString(), p.name(), p.createdAt().toEpochMilli(), p.updatedAt().toEpochMilli(),
+                toDto(p.brief()), toDto(p.crate()));
     }
 
     TrackDto toDto(Track t) {

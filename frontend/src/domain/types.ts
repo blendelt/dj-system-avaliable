@@ -60,11 +60,23 @@ export interface Crate {
   flow: Flow;
 }
 
-/** Crate guardado no navegador, com o contexto necessário para reabrir. */
+/** Crate aberto na tela, com o contexto necessário para reabrir. */
 export interface StoredCrate extends Crate {
   id: number;
   createdAt: number;
   durationMinutes: number;
+  /** Quando o crate veio de uma playlist salva: salvar atualiza essa playlist. */
+  playlistId?: string;
+}
+
+/** Playlist salva no servidor (GET /api/playlists). Datas em milissegundos. */
+export interface Playlist {
+  id: string;
+  name: string;
+  createdAt: number;
+  updatedAt: number;
+  brief: Brief;
+  crate: Crate;
 }
 
 export type ProgressEvent =

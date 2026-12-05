@@ -7,10 +7,11 @@ interface Props {
   index: number;
   startsAt: number;
   transition?: Transition;
-  disabled: boolean;
-  replacing: boolean;
-  onReplace: () => void;
-  onRemove: () => void;
+  disabled?: boolean;
+  replacing?: boolean;
+  /** Sem onReplace/onRemove, a linha é só leitura (playlist salva). */
+  onReplace?: () => void;
+  onRemove?: () => void;
 }
 
 const QUALITY_TEXT = { smooth: "transição suave", ok: "transição ok", rough: "transição arriscada" } as const;
@@ -48,12 +49,16 @@ export function TrackRow({ track, index, startsAt, transition, disabled, replaci
         )}
         <SearchLinks track={track} />
       </div>
-      <div className="acts">
-        <button className="ghost" type="button" disabled={disabled} onClick={onReplace}>
-          {replacing ? "Buscando…" : "Trocar"}
-        </button>
-        <button className="ghost" type="button" disabled={disabled} onClick={onRemove}>Tirar</button>
-      </div>
+      {(onReplace || onRemove) && (
+        <div className="acts">
+          {onReplace && (
+            <button className="ghost" type="button" disabled={disabled} onClick={onReplace}>
+              {replacing ? "Buscando…" : "Trocar"}
+            </button>
+          )}
+          {onRemove && <button className="ghost" type="button" disabled={disabled} onClick={onRemove}>Tirar</button>}
+        </div>
+      )}
     </li>
   );
 }
