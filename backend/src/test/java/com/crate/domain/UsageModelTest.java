@@ -23,12 +23,17 @@ class UsageModelTest {
         var policy = new UsagePolicy(3, 20);
         assertThat(policy.limitFor(UsageKind.CRATE)).isEqualTo(3);
         assertThat(policy.limitFor(UsageKind.REPLACEMENT)).isEqualTo(20);
-        assertThatThrownBy(() -> new UsagePolicy(-1, 5)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new UsagePolicy(-2, 5)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(UsagePolicy.unlimited().isUnlimited(UsageKind.CRATE)).isTrue();
+        assertThat(new UsagePolicy(UsagePolicy.UNLIMITED, 5).isUnlimited(UsageKind.REPLACEMENT)).isFalse();
     }
 
     @Test
     void allowanceNeverReportsNegativeRemaining() {
         assertThat(new Allowance(UsageKind.CRATE, 1, 3).remaining()).isEqualTo(2);
+        var unlimited = new Allowance(UsageKind.CRATE, 50, UsagePolicy.UNLIMITED);
+        assertThat(unlimited.unlimited()).isTrue();
+        assertThat(unlimited.exhausted()).isFalse();
         var overLimit = new Allowance(UsageKind.CRATE, 4, 3);
         assertThat(overLimit.remaining()).isZero();
         assertThat(overLimit.exhausted()).isTrue();

@@ -30,10 +30,16 @@ public class ApplicationConfig {
         return new SlotPlanner();
     }
 
-    /** Também atende {@code GetUsageUseCase} (quanto já foi usado hoje). */
+    /**
+     * Também atende {@code GetUsageUseCase} (quanto já foi usado hoje). No modo local não há cota:
+     * é um usuário só, na própria conta. Com login de várias pessoas vale {@code crate.quota.*}
+     * ({@code -1} = sem limite), que protege quem paga a API.
+     */
     @Bean
-    UsageQuota usageQuota(UsageLedgerPort ledger, QuotaProperties quota) {
-        var policy = new UsagePolicy(quota.cratesPerDay(), quota.replacementsPerDay());
+    UsageQuota usageQuota(UsageLedgerPort ledger, QuotaProperties quota, AuthProperties auth) {
+        var policy = auth.mode() == AuthProperties.Mode.LOCAL
+                ? UsagePolicy.unlimited()
+                : new UsagePolicy(quota.cratesPerDay(), quota.replacementsPerDay());
         return new UsageQuota(ledger, policy, Clock.system(quota.zone()));
     }
 

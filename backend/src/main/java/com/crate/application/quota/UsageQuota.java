@@ -34,7 +34,9 @@ public final class UsageQuota implements GetUsageUseCase {
     public <T> T consume(UserId user, UsageKind kind, Supplier<T> work) {
         var day = today();
         int limit = policy.limitFor(kind);
-        if (!ledger.tryConsume(user, kind, day, limit)) {
+        // sem limite, o uso continua sendo contado (para mostrar quanto foi usado), só nunca barra
+        int effective = policy.isUnlimited(kind) ? Integer.MAX_VALUE : limit;
+        if (!ledger.tryConsume(user, kind, day, effective)) {
             throw new QuotaExceededException(kind, limit);
         }
         try {

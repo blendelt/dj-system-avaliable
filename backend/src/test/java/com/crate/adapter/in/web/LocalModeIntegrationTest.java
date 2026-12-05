@@ -27,6 +27,8 @@ class LocalModeIntegrationTest {
                 .andExpect(jsonPath("$.authenticated").value(true))
                 .andExpect(jsonPath("$.mode").value("local"))
                 .andExpect(jsonPath("$.user.name").value("DJ local"))
-                .andExpect(jsonPath("$.usage[0].limit").value(3));
+                .andExpect(jsonPath("$.usage[0].kind").value("crate"))
+                .andExpect(jsonPath("$.usage[0].limit").doesNotExist())
+                .andExpect(jsonPath("$.usage[0].remaining").doesNotExist());
     }
 }

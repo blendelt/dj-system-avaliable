@@ -52,6 +52,20 @@ class UsageQuotaTest {
     }
 
     @Test
+    void withoutLimitNeverRefusesButStillCounts() {
+        var quota = new UsageQuota(ledger, UsagePolicy.unlimited(), Clock.fixed(Instant.parse("2026-12-04T15:00:00Z"), SAO_PAULO));
+
+        for (int i = 0; i < 50; i++) {
+            quota.consume(ANA, UsageKind.CRATE, this::work);
+        }
+
+        assertThat(calls).hasValue(50);
+        var crates = quota.usageOf(ANA).getFirst();
+        assertThat(crates.used()).isEqualTo(50);
+        assertThat(crates.unlimited()).isTrue();
+    }
+
+    @Test
     void countsEachUserAndKindSeparately() {
         var quota = quotaAt("2026-12-04T15:00:00Z");
         quota.consume(ANA, UsageKind.CRATE, this::work);

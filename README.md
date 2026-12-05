@@ -101,7 +101,7 @@ Em produção, troque `http://localhost:5173` pelo endereço público do site no
 
 **Modo local** (`CRATE_AUTH_MODE=local`): sem login, todo mundo entra como o mesmo usuário. Serve para desenvolver; não publique assim.
 
-**Cota diária:** cada usuário pode gerar `CRATE_CRATES_PER_DAY` crates e fazer `CRATE_REPLACEMENTS_PER_DAY` trocas por dia. Renova à meia-noite (fuso `CRATE_QUOTA_ZONE`). Se o Claude falhar, o uso é devolvido. A contagem fica num banco H2 em `backend/data/` (no Docker, no volume `crate-data`); o SQL é portável para PostgreSQL. Para o gasto total nunca passar de um valor, defina também um limite mensal no Console da Anthropic.
+**Cota diária (só com login OAuth):** no modo local não há limite, porque é um usuário só, na própria conta. Com login de várias pessoas, cada usuário pode gerar `CRATE_CRATES_PER_DAY` crates e fazer `CRATE_REPLACEMENTS_PER_DAY` trocas por dia. Renova à meia-noite (fuso `CRATE_QUOTA_ZONE`). Se o Claude falhar, o uso é devolvido. A contagem fica num banco H2 em `backend/data/` (no Docker, no volume `crate-data`); o SQL é portável para PostgreSQL. Para o gasto total nunca passar de um valor, defina também um limite mensal no Console da Anthropic.
 
 ## Testes
 
@@ -132,8 +132,8 @@ cd frontend; npm test; npm run typecheck
 | `CRATE_AUTH_MODE` | `oauth` | `oauth` (GitHub/Google) ou `local` (sem login, só desenvolvimento) |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | (vazio) | Liga o "Entrar com GitHub" |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | (vazio) | Liga o "Entrar com Google" |
-| `CRATE_CRATES_PER_DAY` | `3` | Crates por usuário por dia (`0` desliga) |
-| `CRATE_REPLACEMENTS_PER_DAY` | `20` | Trocas de faixa por usuário por dia |
+| `CRATE_CRATES_PER_DAY` | `3` | Crates por usuário por dia, só com login OAuth (`-1` sem limite, `0` desliga) |
+| `CRATE_REPLACEMENTS_PER_DAY` | `20` | Trocas de faixa por usuário por dia, só com login OAuth (`-1` sem limite) |
 | `CRATE_QUOTA_ZONE` | `America/Sao_Paulo` | Fuso em que o dia da cota vira |
 | `CRATE_DB_URL` | H2 em `./data/crate` | Banco da contagem de uso |
 | `CRATE_MODEL` | `claude-opus-5-5` | Modelo usado |

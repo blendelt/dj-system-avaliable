@@ -19,7 +19,7 @@ export function AccountBar({ account, crates, onSignOut }: Props) {
       )}
       <div className="who">
         <b>{user.name}</b>
-        {crates && <span>{crates.remaining} de {crates.limit} crates hoje</span>}
+        {crates && crates.limit !== null && <span>{crates.remaining} de {crates.limit} crates hoje</span>}
       </div>
       {account.mode === "oauth" && <button className="ghost" type="button" onClick={onSignOut}>Sair</button>}
     </div>

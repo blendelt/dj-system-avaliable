@@ -33,7 +33,8 @@ public class AccountController {
     private AccountDto signedIn(CurrentUser user) {
         var allowances = usage.usageOf(user.id()).stream()
                 .map(a -> new AccountDto.AllowanceDto(
-                        a.kind().name().toLowerCase(Locale.ROOT), a.used(), a.limit(), a.remaining()))
+                        a.kind().name().toLowerCase(Locale.ROOT), a.used(),
+                        a.unlimited() ? null : a.limit(), a.unlimited() ? null : a.remaining()))
                 .toList();
         var userDto = new AccountDto.UserDto(user.name(), user.avatarUrl().orElse(null), user.provider());
         return new AccountDto(true, loginOptions.mode(), loginOptions.providers(), userDto, allowances);

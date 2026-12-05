@@ -13,6 +13,7 @@ public record AccountDto(
     public record UserDto(String name, String avatarUrl, String provider) {
     }
 
-    public record AllowanceDto(String kind, int used, int limit, int remaining) {
+    /** {@code limit} e {@code remaining} vêm nulos quando não há limite. */
+    public record AllowanceDto(String kind, int used, Integer limit, Integer remaining) {
     }
 }
