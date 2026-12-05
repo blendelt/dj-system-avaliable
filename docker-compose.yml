@@ -2,6 +2,8 @@
 services:
   sequencer:
     build: ./sequencer
+    ports:
+      - "127.0.0.1:8000:8000"   # para o backend rodando fora do Docker (Claude Code da máquina)
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 10s

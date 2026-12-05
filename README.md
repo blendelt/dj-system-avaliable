@@ -20,6 +20,26 @@ flowchart LR
 
 A arquitetura, as decisões e como estender o projeto estão em [docs/architecture.md](docs/architecture.md).
 
+## Usar o Claude desta máquina (sem chave da API)
+
+Se o Claude Code está instalado e logado na sua máquina (`claude` no terminal), o Crate usa essa conta direto, sem `ANTHROPIC_API_KEY`. Vale só no modo local (`CRATE_AUTH_MODE=local`), com você como único usuário: a assinatura do Claude é pessoal e não pode atender outras pessoas. Com login de várias pessoas, o Crate exige a chave da API.
+
+O backend precisa rodar fora do Docker para enxergar o seu `claude`. Cada comando num terminal, a partir da raiz:
+
+```powershell
+docker compose up -d sequencer
+```
+
+```powershell
+mvn -f backend/pom.xml spring-boot:run "-Dspring-boot.run.arguments=--crate.auth.mode=local"
+```
+
+```powershell
+npm --prefix frontend run dev
+```
+
+Abra http://localhost:5173. No log do backend aparece `Motor: Claude Code desta máquina`. Cada crate gasta do limite da sua assinatura, e o Claude Code roda só com busca e leitura de páginas liberadas, numa pasta temporária vazia, sem MCP e sem salvar a sessão. Se ele não estiver logado, rode `claude` uma vez e faça login.
+
 ## Rodar com Docker (mais simples)
 
 1. Copie `.env.example` para `.env` e cole sua chave da API (https://platform.claude.com → **API Keys**; a busca na web precisa estar liberada na organização).
@@ -105,7 +125,10 @@ cd frontend; npm test; npm run typecheck
 
 | Variável | Padrão | Efeito |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | (sem padrão) | Obrigatória para gerar crates |
+| `ANTHROPIC_API_KEY` | (sem padrão) | Chave da API. Obrigatória com login de várias pessoas |
+| `CRATE_CLAUDE_ENGINE` | `auto` | `api`, `cli` (Claude Code desta máquina, só no modo local) ou `auto` (chave se houver; senão, no modo local, o Claude Code) |
+| `CRATE_CLAUDE_CLI` | `claude` | Comando do Claude Code |
+| `CRATE_CLAUDE_CLI_TIMEOUT` | `10m` | Tempo máximo de uma pesquisa pelo Claude Code |
 | `CRATE_AUTH_MODE` | `oauth` | `oauth` (GitHub/Google) ou `local` (sem login, só desenvolvimento) |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | (vazio) | Liga o "Entrar com GitHub" |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | (vazio) | Liga o "Entrar com Google" |

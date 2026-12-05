@@ -17,7 +17,7 @@ import tools.jackson.databind.ObjectMapper;
  * Uma conversa com o Claude usando busca e leitura de páginas na web.
  * Cuida do streaming, do progresso e da retomada quando a API pausa o turno ({@code pause_turn}).
  */
-public final class ClaudeSearchSession {
+public final class ClaudeSearchSession implements SearchSession {
 
     private final ClaudeClientProvider clients;
     private final ClaudeProperties properties;
@@ -30,6 +30,7 @@ public final class ClaudeSearchSession {
     }
 
     /** Roda a pesquisa e devolve todo o texto escrito pelo modelo. */
+    @Override
     public String run(String systemPrompt, String userPrompt, ProgressListener listener) {
         var client = clients.require();
         var params = MessageCreateParams.builder()

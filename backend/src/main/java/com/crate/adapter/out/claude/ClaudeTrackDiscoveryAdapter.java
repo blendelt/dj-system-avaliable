@@ -20,11 +20,11 @@ import java.util.function.Supplier;
 /** Implementa a descoberta de faixas usando o Claude com busca na web. */
 public final class ClaudeTrackDiscoveryAdapter implements TrackDiscoveryPort {
 
-    private final ClaudeSearchSession session;
+    private final SearchSession session;
     private final ClaudePromptFactory prompts;
     private final ClaudeResponseParser parser;
 
-    public ClaudeTrackDiscoveryAdapter(ClaudeSearchSession session, ClaudePromptFactory prompts, ClaudeResponseParser parser) {
+    public ClaudeTrackDiscoveryAdapter(SearchSession session, ClaudePromptFactory prompts, ClaudeResponseParser parser) {
         this.session = session;
         this.prompts = prompts;
         this.parser = parser;
