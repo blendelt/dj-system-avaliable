@@ -3,13 +3,19 @@ package com.crate.support;
 import com.crate.application.quota.UsageQuota;
 import com.crate.domain.model.BpmRange;
 import com.crate.domain.model.Brief;
+import com.crate.domain.model.Crate;
+import com.crate.domain.model.FlowReport;
+import com.crate.domain.model.Popularity;
 import com.crate.domain.model.CamelotKey;
 import com.crate.domain.model.Energy;
 import com.crate.domain.model.EnergyCurve;
 import com.crate.domain.model.PopularityMix;
 import com.crate.domain.model.Track;
+import com.crate.domain.model.TransitionQuality;
+import com.crate.domain.model.TransitionReport;
 import com.crate.domain.model.UsagePolicy;
 import com.crate.domain.model.UserId;
+import java.net.URI;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
@@ -31,6 +37,18 @@ public final class Fixtures {
     /** Cota folgada, para testes que não são sobre cota. */
     public static UsageQuota generousQuota() {
         return new UsageQuota(new InMemoryUsageLedger(), new UsagePolicy(100, 100), Clock.systemUTC());
+    }
+
+    /** Crate com duas faixas completas (tom, energia, fonte, popularidade) e fluidez calculada. */
+    public static Crate crate() {
+        var first = track("Âme", "Rej", 5, 122, "8A").toBuilder()
+                .label("Innervisions").releaseYear(2005).rationale("abre o set").transitionTip("blend longo")
+                .source(URI.create("https://www.beatport.com/track/rej/1")).verified(true)
+                .popularity(Popularity.KNOWN).build();
+        var second = track("Barac", "Hypnotic Grayscale", 6, 124, "9A").toBuilder()
+                .popularity(Popularity.RARE).build();
+        var flow = FlowReport.of(81, List.of(new TransitionReport(1, 2, 0.1, 0.2, 0.3, TransitionQuality.SMOOTH)));
+        return new Crate("Galpão 4AM", "hipnótico", List.of(first, second), flow);
     }
 
     public static Track track(String artist, String title, double energy, int bpm, String key) {

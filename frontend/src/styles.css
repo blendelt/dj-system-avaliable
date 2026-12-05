@@ -31,7 +31,7 @@ h2 { font-size: clamp(22px, 3vw, 30px); }
 label, .lbl { display: block; font-weight: 600; font-size: 14px; margin: 0 0 6px; }
 .hint { color: var(--mute); font-weight: 400; font-size: 13px; }
 .field { margin-bottom: 18px; }
-textarea, input[type="text"], input[type="number"] {
+textarea, input[type="text"], input[type="number"], input[type="search"], .pl-rename input {
   width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--bg);
   border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px;
 }
@@ -118,13 +118,42 @@ ol.list { list-style: none; margin: 0; padding: 0; border-top: 3px solid var(--i
 .log li span { color: var(--acc); font-weight: 600; margin-right: 4px; }
 .dots::after { content: "…"; }
 .note { font-size: 13px; color: var(--mute); margin-top: 14px; }
-.saved-box { margin-top: 28px; }
-.saved-box summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
-.saved { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-.saved > div { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding: 6px 0; }
-.saved span { flex: 1; min-width: 12em; }
+/* abas */
+.tabs { display: flex; gap: 6px; margin-top: 18px; border-bottom: 1px solid var(--line); }
+.tab { font: inherit; font-weight: 600; font-size: 15px; color: var(--mute); background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px; min-height: 44px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; margin-bottom: -1px; }
+.tab:hover { color: var(--ink); }
+.tab[aria-current="page"] { color: var(--ink); border-bottom-color: var(--acc); }
+.count { font-size: 12px; background: var(--bg3); color: var(--ink); border-radius: 999px; padding: 1px 8px; }
 
-@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } .arc { order: -1; } }
+/* playlists */
+.pl-grid { display: grid; grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); gap: clamp(16px, 3vw, 32px); align-items: start; }
+.pl-side { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.pl-side .hint { margin: 0; }
+.pl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 70vh; overflow-y: auto; }
+.pl-item { width: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.pl-item:hover { border-color: var(--mute); }
+.pl-item[aria-current="true"] { border-color: var(--acc); background: var(--bg3); }
+.pl-item b { overflow-wrap: anywhere; }
+.pl-item span { font-size: 13px; color: var(--mute); }
+.pl-item .pl-open { color: var(--acc); font-weight: 600; }
+.pl-detail { min-width: 0; }
+.pl-brief { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 20px; margin: 0 0 16px; }
+.pl-brief div { min-width: 0; }
+.pl-brief dt { font-size: 12px; color: var(--mute); text-transform: uppercase; letter-spacing: 0.06em; }
+.pl-brief dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.pl-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.pl-confirm { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--warn); }
+.ghost.danger { border-color: var(--acc); color: var(--acc); }
+.pl-rename { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pl-rename input { flex: 1; min-width: 12em; font-size: 18px; font-weight: 600; }
+.pl-legacy { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border: 1px dashed var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; color: var(--mute); }
+
+@media (max-width: 860px) {
+  .grid, .pl-grid { grid-template-columns: minmax(0, 1fr); }
+  .arc { order: -1; }
+  .pl-side { position: static; }
+  .pl-list { max-height: 40vh; }
+}
 @media (max-width: 600px) {
   .trk { grid-template-columns: 3em minmax(0, 1fr); }
   .acts { grid-column: 2; flex-direction: row; }
