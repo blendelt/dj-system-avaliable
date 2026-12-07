@@ -26,9 +26,26 @@ const date = (ms: number) => new Date(ms).toLocaleDateString("pt-BR", { day: "2-
 
 /** Aba Playlists: lista com busca à esquerda, detalhes da escolhida à direita. */
 export function PlaylistsView(props: Props) {
-  const { signedIn, playlists, state, error, openId, legacyCount, onRetry, onGoCreate } = props;
+  const { signedIn, playlists, state, error, openId, legacyCount, onRetry, onGoCreate, onDelete } = props;
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  /** Playlist da lista esperando confirmação para apagar. */
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+
+  const remove = async (id: string) => {
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      await onDelete(id);
+      setConfirmId(null);
+    } catch (e) {
+      setDeleteError(e instanceof Error ? e.message : "Não deu para apagar.");
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const visible = useMemo(
     () => playlists.filter((p) => matchesQuery(query, [p.name, p.crate.title, p.brief.mood, ...p.brief.genres,
@@ -69,7 +86,7 @@ export function PlaylistsView(props: Props) {
             </p>
             <ul className="pl-list">
               {visible.map((p) => (
-                <li key={p.id}>
+                <li key={p.id} className="pl-row">
                   <button type="button" className="pl-item" aria-current={selected?.id === p.id}
                     onClick={() => setSelectedId(p.id)}>
                     <b>{p.name}</b>
@@ -80,6 +97,21 @@ export function PlaylistsView(props: Props) {
                     <span>{p.brief.genres.slice(0, 3).join(", ") || "sem vertente"} · {date(p.updatedAt)}</span>
                     {openId === p.id && <span className="pl-open">aberta no editor</span>}
                   </button>
+                  {confirmId === p.id ? (
+                    <div className="pl-confirm pl-row-confirm" role="alert">
+                      <span>Apagar “{p.name}”? Não dá para desfazer.</span>
+                      <button className="ghost danger" type="button" disabled={deleting}
+                        onClick={() => void remove(p.id)}>{deleting ? "Apagando…" : "Apagar"}</button>
+                      <button className="ghost" type="button" disabled={deleting}
+                        onClick={() => { setConfirmId(null); setDeleteError(""); }}>Manter</button>
+                      {deleteError && <span className="status">{deleteError}</span>}
+                    </div>
+                  ) : (
+                    <button type="button" className="pl-del" aria-label={`Apagar a playlist ${p.name}`} title="Apagar playlist"
+                      onClick={() => { setConfirmId(p.id); setDeleteError(""); }}>
+                      <TrashIcon />
+                    </button>
+                  )}
                 </li>
               ))}
               {!visible.length && <li className="hint">Nada encontrado para “{query}”.</li>}
@@ -149,13 +181,6 @@ function PlaylistDetail({ playlist, onOpen, onRename, onDelete }: Props & { play
         )}
       </div>
 
-      <dl className="pl-brief">
-        {brief.mood && <div><dt>Sensação</dt><dd>“{brief.mood}”</dd></div>}
-        <div><dt>Vertentes</dt><dd>{brief.genres.join(", ") || "—"}</dd></div>
-        <div><dt>Set</dt><dd>{brief.durationMinutes} min · {brief.bpmMin}–{brief.bpmMax} BPM · {crate.tracks.length} faixas</dd></div>
-        <div><dt>Salva em</dt><dd>{date(playlist.createdAt)}{playlist.updatedAt !== playlist.createdAt ? ` · alterada em ${date(playlist.updatedAt)}` : ""}</dd></div>
-      </dl>
-
       <div className="pl-actions">
         <button className="btn" type="button" onClick={() => onOpen(playlist)}>Abrir no editor</button>
         <button className="ghost" type="button" onClick={() => void copy()}>Copiar tracklist</button>
@@ -173,6 +198,14 @@ function PlaylistDetail({ playlist, onOpen, onRename, onDelete }: Props & { play
       </div>
       {message && <p className="status" role="status">{message}</p>}
 
+      <dl className="pl-brief">
+        {brief.mood && <div><dt>Sensação</dt><dd>“{brief.mood}”</dd></div>}
+        <div><dt>Vertentes</dt><dd>{brief.genres.join(", ") || "—"}</dd></div>
+        <div><dt>Set</dt><dd>{brief.durationMinutes} min · {brief.bpmMin}–{brief.bpmMax} BPM · {crate.tracks.length} faixas</dd></div>
+        <div><dt>Salva em</dt><dd>{date(playlist.createdAt)}{playlist.updatedAt !== playlist.createdAt ? ` · alterada em ${date(playlist.updatedAt)}` : ""}</dd></div>
+      </dl>
+
+
       <ol className="list">
         {crate.tracks.map((track, i) => (
           <TrackRow key={`${track.artist}-${track.title}-${i}`} track={track} index={i}
@@ -182,6 +215,15 @@ function PlaylistDetail({ playlist, onOpen, onRename, onDelete }: Props & { play
       </ol>
       <VibeLegend />
     </section>
+  );
+}
+
+function TrashIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" />
+    </svg>
   );
 }
 

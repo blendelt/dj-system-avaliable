@@ -49,6 +49,12 @@ export function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
+  // ao abrir a aba, busca de novo: pega o que foi salvo em outra janela
+  const reloadPlaylists = lists.reload;
+  useEffect(() => {
+    if (view === "playlists" && signedIn) void reloadPlaylists();
+  }, [view, signedIn, reloadPlaylists]);
+
   const goTo = useCallback((next: View) => {
     window.location.hash = next === "playlists" ? "playlists" : "";
     setView(next);

@@ -136,6 +136,11 @@ ol.list { list-style: none; margin: 0; padding: 0; border-top: 3px solid var(--i
 .pl-item b { overflow-wrap: anywhere; }
 .pl-item span { font-size: 13px; color: var(--mute); }
 .pl-item .pl-open { color: var(--acc); font-weight: 600; }
+.pl-row { position: relative; }
+.pl-row .pl-item { padding-right: 52px; }
+.pl-del { position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; display: grid; place-items: center; color: var(--mute); background: transparent; border: 1px solid transparent; border-radius: 10px; cursor: pointer; }
+.pl-del:hover, .pl-del:focus-visible { color: var(--acc); border-color: var(--acc); }
+.pl-row-confirm { display: flex; margin-top: 6px; padding: 8px 10px; border: 1px solid var(--acc); border-radius: 12px; background: var(--bg2); font-size: 14px; }
 .pl-detail { min-width: 0; }
 .pl-brief { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 20px; margin: 0 0 16px; }
 .pl-brief div { min-width: 0; }
