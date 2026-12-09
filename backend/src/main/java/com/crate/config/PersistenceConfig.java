@@ -1,8 +1,10 @@
 package com.crate.config;
 
 import com.crate.adapter.out.persistence.JdbcPlaylistRepositoryAdapter;
+import com.crate.adapter.out.persistence.JdbcReferenceLibraryAdapter;
 import com.crate.adapter.out.persistence.JdbcUsageLedgerAdapter;
 import com.crate.application.port.out.PlaylistRepositoryPort;
+import com.crate.application.port.out.ReferenceLibraryPort;
 import com.crate.application.port.out.UsageLedgerPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -21,5 +23,10 @@ public class PersistenceConfig {
     @Bean
     PlaylistRepositoryPort playlistRepositoryPort(JdbcClient jdbcClient, ObjectMapper mapper) {
         return new JdbcPlaylistRepositoryAdapter(jdbcClient, mapper);
+    }
+
+    @Bean
+    ReferenceLibraryPort referenceLibraryPort(JdbcClient jdbcClient) {
+        return new JdbcReferenceLibraryAdapter(jdbcClient);
     }
 }

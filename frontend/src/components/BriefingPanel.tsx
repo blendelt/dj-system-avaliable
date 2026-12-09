@@ -1,16 +1,19 @@
 import { GENRES } from "../domain/catalog";
 import type { Brief } from "../domain/types";
+import type { ReferenceLibraryState } from "../hooks/useReferenceLibrary";
 import { ColorJourneyField } from "./ColorJourneyField";
 import { PopularityMixField } from "./PopularityMixField";
-import { TagInput } from "./TagInput";
+import { ReferenceField } from "./ReferenceField";
 
 interface Props {
   brief: Brief;
   onChange: (brief: Brief) => void;
+  /** Biblioteca de referências salvas; null sem login. */
+  references: ReferenceLibraryState | null;
 }
 
 /** Sensação, vertentes, referências, mix de popularidade e jornada de cores. */
-export function BriefingPanel({ brief, onChange }: Props) {
+export function BriefingPanel({ brief, onChange, references }: Props) {
   const set = <K extends keyof Brief>(key: K, value: Brief[K]) => onChange({ ...brief, [key]: value });
   const toggleGenre = (genre: string) =>
     set("genres", brief.genres.includes(genre) ? brief.genres.filter((g) => g !== genre) : [...brief.genres, genre]);
@@ -39,12 +42,15 @@ export function BriefingPanel({ brief, onChange }: Props) {
         </div>
       </div>
 
-      <TagInput id="artists" label="Artistas de referência" hint="Enter pra adicionar"
+      <ReferenceField id="artists" label="Artistas de referência" hint="Enter pra adicionar, ☆ para salvar"
         placeholder="Ex.: Âme, Innellea, Mind Against" values={brief.referenceArtists}
-        onChange={(v) => set("referenceArtists", v)} />
-      <TagInput id="tracks" label="Faixas de referência" hint="artista – título"
+        onChange={(v) => set("referenceArtists", v)} saved={references?.library.artists ?? null}
+        onSave={(v) => void references?.save("artist", v)} onForget={(v) => void references?.remove("artist", v)} />
+      <ReferenceField id="tracks" label="Faixas de referência" hint="artista – título"
         placeholder="Ex.: Tale Of Us – Nova" values={brief.referenceTracks}
-        onChange={(v) => set("referenceTracks", v)} />
+        onChange={(v) => set("referenceTracks", v)} saved={references?.library.tracks ?? null}
+        onSave={(v) => void references?.save("track", v)} onForget={(v) => void references?.remove("track", v)} />
+      {references?.error && <p className="status" role="alert">{references.error}</p>}
 
       <PopularityMixField mix={brief.popularity} durationMinutes={brief.durationMinutes}
         onChange={(popularity) => set("popularity", popularity)} />
