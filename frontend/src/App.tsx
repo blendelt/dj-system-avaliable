@@ -14,6 +14,7 @@ import { useAccount } from "./hooks/useAccount";
 import { useCrateSession } from "./hooks/useCrateSession";
 import { useLocalStorage } from "./hooks/useLocalStorage";
 import { usePlaylists } from "./hooks/usePlaylists";
+import { useReferenceLibrary } from "./hooks/useReferenceLibrary";
 
 type View = "create" | "playlists";
 
@@ -28,6 +29,7 @@ export function App() {
   const session = useCrateSession(brief, refresh);
   const signedIn = account?.authenticated ?? false;
   const lists = usePlaylists(signedIn);
+  const references = useReferenceLibrary(signedIn);
   const [view, setView] = useState<View>(viewFromHash);
   const [lastSaved, setLastSaved] = useState<StoredCrate | null>(null);
   const [loginFailed] = useState(() => new URLSearchParams(window.location.search).has("login"));
@@ -138,7 +140,7 @@ export function App() {
         <>
           <section className="band tight">
             <div className="wrap grid">
-              <BriefingPanel brief={brief} onChange={setBrief} />
+              <BriefingPanel brief={brief} onChange={setBrief} references={signedIn ? references : null} />
               <EnergyCurvePanel brief={brief} tracks={crate?.tracks ?? []} account={account}
                 crates={allowance("crate")} busy={session.activity.kind !== "idle"}
                 status={session.status || (loginFailed ? "Não deu para entrar. Tente de novo." : "")} onChange={setBrief}

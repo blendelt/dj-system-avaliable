@@ -3,13 +3,16 @@ package com.crate.config;
 import com.crate.application.playlist.PlaylistService;
 import com.crate.application.port.in.GenerateCrateUseCase;
 import com.crate.application.port.in.ManagePlaylistsUseCase;
+import com.crate.application.port.in.ManageReferencesUseCase;
 import com.crate.application.port.in.ReplaceTrackUseCase;
 import com.crate.application.port.in.ScoreSetUseCase;
 import com.crate.application.port.out.PlaylistRepositoryPort;
+import com.crate.application.port.out.ReferenceLibraryPort;
 import com.crate.application.port.out.SetSequencerPort;
 import com.crate.application.port.out.TrackDiscoveryPort;
 import com.crate.application.port.out.UsageLedgerPort;
 import com.crate.application.quota.UsageQuota;
+import com.crate.application.reference.ReferenceService;
 import com.crate.application.service.GenerateCrateService;
 import com.crate.application.service.ReplaceTrackService;
 import com.crate.application.service.ScoreSetService;
@@ -62,6 +65,11 @@ public class ApplicationConfig {
     @Bean
     ManagePlaylistsUseCase managePlaylistsUseCase(PlaylistRepositoryPort playlists) {
         return new PlaylistService(playlists, Clock.systemUTC());
+    }
+
+    @Bean
+    ManageReferencesUseCase manageReferencesUseCase(ReferenceLibraryPort library) {
+        return new ReferenceService(library, Clock.systemUTC());
     }
 
     /** Uma thread virtual por pesquisa: elas passam a maior parte do tempo esperando a rede. */
