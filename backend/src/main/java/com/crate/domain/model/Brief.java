@@ -17,7 +17,7 @@ public record Brief(
         EnergyCurve curve,
         ColorJourney colorJourney) {
 
-    public static final int MAX_MOOD_LENGTH = 2000;
+    public static final int MAX_MOOD_LENGTH = 10_000;
     public static final int MAX_LIST_SIZE = 20;
     public static final Duration MIN_SET = Duration.ofMinutes(15);
     public static final Duration MAX_SET = Duration.ofMinutes(360);

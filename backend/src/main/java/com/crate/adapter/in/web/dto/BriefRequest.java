@@ -16,7 +16,7 @@ import java.util.List;
  * sem {@code colorJourney} (ou vazia), as cores ficam livres.
  */
 public record BriefRequest(
-        @Size(max = 2000) String mood,
+        @Size(max = 10_000) String mood,
         @Size(max = 20) List<@NotBlank @Size(max = 60) String> genres,
         @Size(max = 20) List<@NotBlank @Size(max = 120) String> referenceArtists,
         @Size(max = 20) List<@NotBlank @Size(max = 160) String> referenceTracks,

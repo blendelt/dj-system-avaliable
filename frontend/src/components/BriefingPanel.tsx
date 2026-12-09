@@ -5,6 +5,9 @@ import { ColorJourneyField } from "./ColorJourneyField";
 import { PopularityMixField } from "./PopularityMixField";
 import { ReferenceField } from "./ReferenceField";
 
+/** Mesmo limite do backend (Brief.MAX_MOOD_LENGTH). */
+const MAX_MOOD = 10_000;
+
 interface Props {
   brief: Brief;
   onChange: (brief: Brief) => void;
@@ -24,8 +27,12 @@ export function BriefingPanel({ brief, onChange, references }: Props) {
         <label htmlFor="mood">
           Sensação e energia <span className="hint">— o que a pista tem que sentir</span>
         </label>
-        <textarea id="mood" value={brief.mood} maxLength={2000} onChange={(e) => set("mood", e.target.value)}
+        <textarea id="mood" value={brief.mood} maxLength={MAX_MOOD} onChange={(e) => set("mood", e.target.value)}
+          aria-describedby="mood-count"
           placeholder="Ex.: fim de tarde num rooftop, nostálgico mas com groove, subindo devagar até algo eufórico e quente" />
+        <span id="mood-count" className={`counter${brief.mood.length > MAX_MOOD * 0.9 ? " near" : ""}`}>
+          {brief.mood.length.toLocaleString("pt-BR")} / {MAX_MOOD.toLocaleString("pt-BR")}
+        </span>
       </div>
 
       <div className="field">

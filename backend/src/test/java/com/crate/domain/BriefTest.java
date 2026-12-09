@@ -35,6 +35,17 @@ class BriefTest {
     }
 
     @Test
+    void acceptsLongDescriptionsUpToTheLimit() {
+        var longest = "groove ".repeat(Brief.MAX_MOOD_LENGTH / 7) + "x".repeat(Brief.MAX_MOOD_LENGTH % 7);
+
+        assertThat(new Brief(longest, List.of(), List.of(), List.of(), Duration.ofMinutes(60),
+                new BpmRange(125, 132), null, curve).mood()).hasSize(Brief.MAX_MOOD_LENGTH);
+        assertThat(Brief.MAX_MOOD_LENGTH).isEqualTo(10_000);
+        assertThatThrownBy(() -> new Brief(longest + "y", List.of(), List.of(), List.of(), Duration.ofMinutes(60),
+                new BpmRange(125, 132), null, curve)).isInstanceOf(InvalidBriefException.class);
+    }
+
+    @Test
     void rejectsInvertedBpmRange() {
         assertThatThrownBy(() -> new BpmRange(130, 120)).isInstanceOf(InvalidBriefException.class);
     }
